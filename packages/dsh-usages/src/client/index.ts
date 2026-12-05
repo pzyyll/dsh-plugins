@@ -337,12 +337,8 @@ function windowBlock(
       createElement(
         "span",
         { "data-dsh-usages-remain": "" },
-        createElement("span", null, t("remainingLabel")),
-        createElement(
-          "span",
-          { "data-dsh-usages-figure": "" },
-          formatPercent(window.remainingPercent),
-        ),
+        createElement("span", null, t("usedLabel")),
+        createElement("span", { "data-dsh-usages-figure": "" }, formatPercent(window.usedPercent)),
       ),
     ),
     createElement(
@@ -358,7 +354,11 @@ function windowBlock(
     createElement(
       "div",
       { "data-dsh-usages-meta": "" },
-      createElement("span", null, t("usedPercent", { percent: formatPercent(window.usedPercent) })),
+      createElement(
+        "span",
+        null,
+        t("remainingPercent", { percent: formatPercent(window.remainingPercent) }),
+      ),
       reset === ""
         ? null
         : createElement(
