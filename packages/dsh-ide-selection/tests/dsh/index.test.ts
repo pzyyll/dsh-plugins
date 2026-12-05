@@ -14,13 +14,15 @@ import { CommandRuntime } from "@deepseek-ai/dsh-commands";
 import {
   deriveEventMessage,
   SessionId,
-  SessionStore,
   type SessionEvent,
+  type Session,
 } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import { createLock, writeLock } from "../../src/shared/lock.js";
 import { IdeServer } from "../../src/shared/server.js";
 import type { EditorSelectionSnapshot } from "../../src/shared/protocol.js";
 import { apply, Config, inject, name } from "../../src/dsh/index.js";
+import { createSession } from "./session-harness.js";
 
 const roots: string[] = [];
 const servers: IdeServer[] = [];
@@ -59,7 +61,7 @@ const initialSnapshot: EditorSelectionSnapshot = {
 
 interface Harness {
   ctx: Context;
-  session: ReturnType<SessionStore["create"]>;
+  session: Session;
   agent: Agent;
   selected: EditorSelectionSnapshot | undefined;
   getSelectionCalls(): number;
@@ -123,18 +125,16 @@ async function createHarness(
     maxChars: 24_000,
   });
   fibers.push(pluginFiber);
-  const session = ctx.sessions.create(undefined, {
-    meta: {
-      ...(Object.hasOwn(options, "cwd")
-        ? options.cwd === undefined
-          ? {}
-          : { cwd: options.cwd }
-        : { cwd: "/work/app" }),
-      ...(options.parentSession === undefined
+  const session = createSession(ctx, {
+    ...(Object.hasOwn(options, "cwd")
+      ? options.cwd === undefined
         ? {}
-        : { parentSession: SessionId(options.parentSession) }),
-      ...(options.origin === undefined ? {} : { origin: options.origin }),
-    },
+        : { cwd: options.cwd }
+      : { cwd: "/work/app" }),
+    ...(options.parentSession === undefined
+      ? {}
+      : { parentSession: SessionId(options.parentSession) }),
+    ...(options.origin === undefined ? {} : { origin: options.origin }),
   });
   const agent = { id: session.id, session } as Agent;
   const userMessage = createUserMessage({

@@ -8,7 +8,7 @@ import { Context } from "@deepseek-ai/cordis";
 import { AgentRegistry } from "@deepseek-ai/dsh-agent";
 import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import { WebServer } from "@deepseek-ai/dsh-host-webserver";
-import { SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import { ideLockId } from "../../src/shared/ide.js";
 import { createLock, writeLock } from "../../src/shared/lock.js";
 import { IdeServer } from "../../src/shared/server.js";
@@ -16,6 +16,7 @@ import type { IdeTargetOverview } from "../../src/shared/target.js";
 import * as selectionPlugin from "../../src/dsh/index.js";
 import { TARGET_OVERVIEW_PATH, TARGET_SELECT_PATH } from "../../src/dsh/target-api.js";
 import { admitOwner, connectionStub } from "./admission.js";
+import { createSession } from "./session-harness.js";
 
 const roots: string[] = [];
 const closers: Array<() => Promise<void>> = [];
@@ -58,7 +59,7 @@ async function createHarness(options: { ideWorkspace?: string } = {}): Promise<H
   admitOwner(ctx, () => authorized);
   await ctx.plugin(connectionStub);
   await ctx.plugin(selectionPlugin, { lockDir: dir });
-  const session = ctx.sessions.create(undefined, { meta: { cwd: "/work/app" } });
+  const session = createSession(ctx, { cwd: "/work/app" });
   const origin = ctx.webServer.getOrigin();
   return {
     ctx,
@@ -206,7 +207,7 @@ describe("IDE target routes", () => {
 
   it("scopes the choice to the session that made it", async () => {
     const harness = await createHarness();
-    const other = harness.ctx.sessions.create(undefined, { meta: { cwd: "/work/app" } });
+    const other = createSession(harness.ctx, { cwd: "/work/app" });
 
     await select(harness, { kind: "off" });
 

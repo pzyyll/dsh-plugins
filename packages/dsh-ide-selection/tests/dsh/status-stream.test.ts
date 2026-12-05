@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Context } from "@deepseek-ai/cordis";
 import { WebServer } from "@deepseek-ai/dsh-host-webserver";
-import { SessionId, SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionId } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import { AgentRegistry } from "@deepseek-ai/dsh-agent";
 import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import * as selectionPlugin from "../../src/dsh/index.js";
@@ -24,6 +25,7 @@ import {
   registerSelectionStatus,
 } from "../../src/dsh/status-stream.js";
 import { admitOwner, connectionStub } from "./admission.js";
+import { createSession } from "./session-harness.js";
 
 const TIMEOUT_MS = 1_000;
 const MAX_AGE_MS = 60_000;
@@ -67,7 +69,7 @@ describe("selection status stream", () => {
     admitOwner(ctx, () => authorized);
     await ctx.plugin(connectionStub);
     await ctx.plugin(selectionPlugin, { lockDir: dir });
-    const session = ctx.sessions.create(undefined, { meta: { cwd: "/work/app" } });
+    const session = createSession(ctx, { cwd: WORKSPACE });
     const endpoint = `${ctx.webServer.getOrigin()}${SELECTION_EVENTS_PATH}?session=${encodeURIComponent(session.id)}`;
     expect((await fetch(endpoint)).status).toBe(401);
     authorized = true;

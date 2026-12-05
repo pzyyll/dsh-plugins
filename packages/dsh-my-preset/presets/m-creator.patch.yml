@@ -1,6 +1,6 @@
 # Agent preset M-Creator: GENERATED FILE - edit scripts/sync-presets.ts instead.
 #
-# Copied from the cordis preset shipped with @deepseek-ai/dsh-web-app 0.2.3-alpha.2.
+# Copied from the cordis preset shipped with @deepseek-ai/dsh-web-app 0.2.3-alpha.4.
 #
 # Regenerate: mise run sync-presets
 #             node scripts/sync-presets.ts cordis
@@ -42,9 +42,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: "@deepseek-ai/dsh-tool-fs"
-            config:
-              # Set true to add the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: "@deepseek-ai/dsh-tool-fs-search"
             config:

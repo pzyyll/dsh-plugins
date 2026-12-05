@@ -1,6 +1,6 @@
 # Agent preset M-PTC: GENERATED FILE - edit scripts/sync-presets.ts instead.
 #
-# Copied from the ptc preset shipped with @deepseek-ai/dsh-web-app 0.2.3-alpha.2.
+# Copied from the ptc preset shipped with @deepseek-ai/dsh-web-app 0.2.3-alpha.4.
 #
 # Regenerate: mise run sync-presets
 #             node scripts/sync-presets.ts ptc
@@ -39,9 +39,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: "@deepseek-ai/dsh-tool-fs"
-            config:
-              # Set true to add the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: "@deepseek-ai/dsh-tool-fs-search"
             config:
@@ -146,12 +143,12 @@
               transport: streamable-http
               url: https://mcp.exa.ai/mcp
               headers: !!js 'process.env.EXA_API_KEY ? { "x-api-key": process.env.EXA_API_KEY } : {}'
-          - id: tool-executor-ptc
-            name: "@deepseek-ai/dsh-tool-executor-ptc"
+          - id: tool-registry-ptc
+            name: "@deepseek-ai/dsh-tool-registry-ptc"
           - id: present
             name: "@deepseek-ai/dsh-tool-present"
-          - id: tool-office
-            name: "@deepseek-ai/dsh-tool-office"
+          - id: tool-document
+            name: "@deepseek-ai/dsh-tool-document"
           - id: tool-plugin-manager
             name: "@deepseek-ai/dsh-plugin-manager/tools"
             disabled: !!js "!ctx.get('profileContext')"

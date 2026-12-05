@@ -8,7 +8,7 @@ import { Context } from "@deepseek-ai/cordis";
 import { AgentRegistry } from "@deepseek-ai/dsh-agent";
 import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import { WebServer } from "@deepseek-ai/dsh-host-webserver";
-import { SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import * as plugin from "../../src/dsh/index.js";
 import { SELECTION_EVENTS_PATH, type IdeEvent } from "../../src/dsh/status-stream.js";
 import type { DiagnosticInputEvent } from "../../src/dsh/diagnostics-stream.js";
@@ -19,6 +19,7 @@ import { IdeServer } from "../../src/shared/server.js";
 import { formatSelectionReference, formatSelectionReferences } from "../../src/shared/format.js";
 import { readSelectionContent } from "../../src/shared/selection-reference.js";
 import { admitOwner, connectionStub } from "./admission.js";
+import { createSession, prepareSession } from "./session-harness.js";
 
 const TOKEN = "d".repeat(64);
 const WAIT_MS = 2_000;
@@ -102,7 +103,7 @@ async function harness() {
   admitOwner(ctx, () => authorized);
   await ctx.plugin(connectionStub);
   const fiber = await ctx.plugin(plugin, { lockDir: root });
-  const session = ctx.sessions.create(undefined, { meta: { cwd } });
+  const session = createSession(ctx, { cwd });
   const origin = ctx.webServer.getOrigin();
   const endpointFor = (id: string) =>
     `${origin}${SELECTION_EVENTS_PATH}?session=${encodeURIComponent(id)}`;
@@ -256,7 +257,7 @@ describe("shared diagnostic event stream", () => {
     const h = await harness();
     const first = await h.open();
     const duplicate = await h.open();
-    const other = h.ctx.sessions.create(undefined, { meta: { cwd: h.cwd } });
+    const other = createSession(h.ctx, { cwd: h.cwd });
     const second = await h.open(other.id);
     expect(h.server.clientCount).toBe(1);
     expect(h.server.sendDiagnostics({ ...h.context, action: "fix" })).toBe(true);
@@ -303,10 +304,10 @@ describe("shared diagnostic event stream", () => {
   it("ends only the disposed session's HTTP stream and keeps the shared IDE live for its survivor", async () => {
     const h = await harness();
     // Use the real SessionStore enter/detach lifecycle, which emits session/disposed.
-    const disposedSession = h.ctx.sessions.prepare(undefined, { meta: { cwd: h.cwd } });
-    const disposeSession = h.ctx.sessions.enter(disposedSession);
+    const { session: disposedSession, dispose: disposeSession } = prepareSession(h.ctx, {
+      cwd: h.cwd,
+    });
     cleanups.push(disposeSession);
-    h.ctx.sessions.announce(disposedSession);
     const disposedStream = await h.open(disposedSession.id);
     const survivor = await h.open();
     expect(h.server.clientCount).toBe(1);
@@ -360,7 +361,7 @@ describe("shared diagnostic event stream", () => {
       ...h.lock,
       workspaceFolders: [h.cwd, narrowCwd],
     });
-    const narrow = h.ctx.sessions.create(undefined, { meta: { cwd: narrowCwd } });
+    const narrow = createSession(h.ctx, { cwd: narrowCwd });
     const narrowStream = await h.open(narrow.id);
     const parentStream = await h.open();
     expect(h.server.clientCount).toBe(1);

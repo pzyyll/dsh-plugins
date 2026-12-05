@@ -9,12 +9,14 @@ import { Context, type Fiber, type Plugin } from "@deepseek-ai/cordis";
 import { AgentRegistry, type Agent } from "@deepseek-ai/dsh-agent";
 import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import { CommandRuntime } from "@deepseek-ai/dsh-commands";
-import { SessionId, SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionId } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import { en } from "../../src/client/locales.js";
 import { createLock, writeLock } from "../../src/shared/lock.js";
 import { IdeServer } from "../../src/shared/server.js";
 import { registerSelectIdeCommand } from "../../src/dsh/commands.js";
 import { IdeConnections } from "../../src/dsh/ide-connections.js";
+import { createSession } from "./session-harness.js";
 
 const fibers: Fiber[] = [];
 const roots: string[] = [];
@@ -65,7 +67,7 @@ async function createHarness(
       ? {}
       : { cwd: options.cwd }
     : { cwd: "/work/one" };
-  const session = ctx.sessions.create(undefined, { meta });
+  const session = createSession(ctx, meta);
   const agent = { id: session.id, session } as Agent;
   const disposeAgent = ctx.agents.enter(agent);
   const lifetime = new AbortController();
