@@ -22,7 +22,7 @@ import { createLock, writeLock } from "../../src/shared/lock.js";
 import { IdeServer } from "../../src/shared/server.js";
 import type { EditorSelectionSnapshot } from "../../src/shared/protocol.js";
 import { apply, Config, inject, name } from "../../src/dsh/index.js";
-import { createSession } from "./session-harness.js";
+import { createSession, mountMemorySessionData } from "./session-harness.js";
 
 const roots: string[] = [];
 const servers: IdeServer[] = [];
@@ -114,6 +114,7 @@ async function createHarness(
   );
 
   const ctx = new Context();
+  fibers.push(await mountMemorySessionData(ctx));
   fibers.push(await ctx.plugin(SessionStore));
   fibers.push(await ctx.plugin(SessionProjectionRegistry));
   fibers.push(await ctx.plugin(AgentRegistry));

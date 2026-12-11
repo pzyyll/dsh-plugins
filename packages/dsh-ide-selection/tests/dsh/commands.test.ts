@@ -16,7 +16,7 @@ import { createLock, writeLock } from "../../src/shared/lock.js";
 import { IdeServer } from "../../src/shared/server.js";
 import { registerSelectIdeCommand } from "../../src/dsh/commands.js";
 import { IdeConnections } from "../../src/dsh/ide-connections.js";
-import { createSession } from "./session-harness.js";
+import { createSession, mountMemorySessionData } from "./session-harness.js";
 
 const fibers: Fiber[] = [];
 const roots: string[] = [];
@@ -58,6 +58,7 @@ async function createHarness(
   }
 
   const ctx = new Context();
+  fibers.push(await mountMemorySessionData(ctx));
   fibers.push(await ctx.plugin(SessionStore));
   fibers.push(await ctx.plugin(SessionProjectionRegistry));
   fibers.push(await ctx.plugin(AgentRegistry));

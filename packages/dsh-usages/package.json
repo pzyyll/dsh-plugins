@@ -48,7 +48,7 @@
     "@deepseek-ai/schemastery": "*"
   },
   "engines": {
-    "dsh": "^0.2.3-alpha.4",
+    "dsh": "^0.3.0-alpha.1",
     "node": "^24.22.3 || >=26.13.1",
     "pnpm": "12.16.1"
   },

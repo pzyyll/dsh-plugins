@@ -13,7 +13,7 @@ export type InsertSelectionReference = (
   span: InsertionSpan,
 ) => boolean;
 
-/** Structural slices of dsh 0.2.3-alpha.4's public input-trigger and session-scope contracts. */
+/** Structural slices of dsh 0.3.0-alpha.1's public input-trigger and session-scope contracts. */
 export interface SelectionReferenceSource {
   trigger: "@";
   name: string;

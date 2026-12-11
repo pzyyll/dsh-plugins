@@ -25,7 +25,7 @@ import {
   registerSelectionStatus,
 } from "../../src/dsh/status-stream.js";
 import { admitOwner, connectionStub } from "./admission.js";
-import { createSession } from "./session-harness.js";
+import { createSession, mountMemorySessionData } from "./session-harness.js";
 
 const TIMEOUT_MS = 1_000;
 const MAX_AGE_MS = 60_000;
@@ -61,6 +61,7 @@ describe("selection status stream", () => {
     closers.push(async () => {
       await ctx.fiber.dispose();
     });
+    await mountMemorySessionData(ctx);
     await ctx.plugin(SessionStore);
     await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(AgentRegistry);
@@ -114,6 +115,7 @@ describe("selection status stream", () => {
     admitOwner(ctx, () => false);
     const connection = await ctx.plugin(connectionStub);
     expect((await fetch(endpoint)).status).toBe(404);
+    await mountMemorySessionData(ctx);
     const sessions = await ctx.plugin(SessionStore);
     closers.push(async () => {
       await sessions.dispose();

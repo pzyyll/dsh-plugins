@@ -16,7 +16,7 @@ import type { IdeTargetOverview } from "../../src/shared/target.js";
 import * as selectionPlugin from "../../src/dsh/index.js";
 import { TARGET_OVERVIEW_PATH, TARGET_SELECT_PATH } from "../../src/dsh/target-api.js";
 import { admitOwner, connectionStub } from "./admission.js";
-import { createSession } from "./session-harness.js";
+import { createSession, mountMemorySessionData } from "./session-harness.js";
 
 const roots: string[] = [];
 const closers: Array<() => Promise<void>> = [];
@@ -51,6 +51,7 @@ async function createHarness(options: { ideWorkspace?: string } = {}): Promise<H
   closers.push(async () => {
     await ctx.fiber.dispose();
   });
+  await mountMemorySessionData(ctx);
   await ctx.plugin(SessionStore);
   await ctx.plugin(SessionProjectionRegistry);
   await ctx.plugin(AgentRegistry);

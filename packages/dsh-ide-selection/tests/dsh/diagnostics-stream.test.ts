@@ -19,7 +19,7 @@ import { IdeServer } from "../../src/shared/server.js";
 import { formatSelectionReference, formatSelectionReferences } from "../../src/shared/format.js";
 import { readSelectionContent } from "../../src/shared/selection-reference.js";
 import { admitOwner, connectionStub } from "./admission.js";
-import { createSession, prepareSession } from "./session-harness.js";
+import { createSession, mountMemorySessionData, prepareSession } from "./session-harness.js";
 
 const TOKEN = "d".repeat(64);
 const WAIT_MS = 2_000;
@@ -95,6 +95,7 @@ async function harness() {
   cleanups.push(async () => {
     await ctx.fiber.dispose();
   });
+  await mountMemorySessionData(ctx);
   await ctx.plugin(SessionStore);
   await ctx.plugin(SessionProjectionRegistry);
   await ctx.plugin(AgentRegistry);
