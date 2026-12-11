@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/pzyyll/dsh-plugins/compare/dsh-usages-v0.2.0...dsh-usages-v0.2.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** upgrade dsh to 0.2.3-alpha.4 ([1a58dbb](https://github.com/pzyyll/dsh-plugins/commit/1a58dbb262afb50bb1d290a6f0c43c196e0caf45))
+* **dsh-usages:** correct usage ring window segments ([79240fc](https://github.com/pzyyll/dsh-plugins/commit/79240fce8cab2aaea96ed0fbd088d5f2f5089b2a))
+* **dsh-usages:** lead each usage row with the used share ([d6e9194](https://github.com/pzyyll/dsh-plugins/commit/d6e919468c820e673d5a2c7b54961ff486da6571))
+* **dsh-usages:** lower the default capsule dock ([839a719](https://github.com/pzyyll/dsh-plugins/commit/839a719a5a3c8d4aa5cdea19f80636e981cf659b))
+
 ## [0.2.0](https://github.com/pzyyll/dsh-plugins/compare/dsh-usages-v0.1.0...dsh-usages-v0.2.0) (2026-11-24)
 
 

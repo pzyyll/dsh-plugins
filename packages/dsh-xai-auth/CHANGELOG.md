@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/pzyyll/dsh-plugins/compare/dsh-xai-auth-v0.4.0...dsh-xai-auth-v0.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** upgrade dsh to 0.2.3-alpha.4 ([1a58dbb](https://github.com/pzyyll/dsh-plugins/commit/1a58dbb262afb50bb1d290a6f0c43c196e0caf45))
+
 ## [0.4.0](https://github.com/pzyyll/dsh-plugins/compare/dsh-xai-auth-v0.3.0...dsh-xai-auth-v0.4.0) (2026-11-24)
 
 
