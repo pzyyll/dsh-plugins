@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/pzyyll/dsh-plugins/compare/dsh-ide-selection-v0.5.1...dsh-ide-selection-v0.5.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** upgrade dsh to 0.2.3-alpha.4 ([1a58dbb](https://github.com/pzyyll/dsh-plugins/commit/1a58dbb262afb50bb1d290a6f0c43c196e0caf45))
+
 ## [0.5.1](https://github.com/pzyyll/dsh-plugins/compare/dsh-ide-selection-v0.5.0...dsh-ide-selection-v0.5.1) (2026-11-24)
 
 
