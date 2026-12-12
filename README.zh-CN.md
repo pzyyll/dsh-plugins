@@ -48,7 +48,7 @@ dsh plugin --profile <profile> add ./packages/dsh-my-preset
 dsh plugin --profile <profile> add ./packages/dsh-usages
 ```
 
-安装 `dsh-ide-selection` 和 `dsh-usages` 之前需要先构建。`dsh-xai-auth` 已包含 `dist/index.js`，`dsh-my-preset` 只随附补丁文件。
+安装 `dsh-ide-selection` 和 `dsh-usages` 之前需要先构建。`dsh-xai-auth` 已包含 `dist/index.js`。`dsh-my-preset` 不声明任何预设补丁。
 
 本仓库放到 GitHub 之后：
 

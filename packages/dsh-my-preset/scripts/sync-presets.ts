@@ -1,5 +1,5 @@
-// ABOUTME: Regenerates presets/m-*.patch.yml from the preset files shipped with DSH.
-// ABOUTME: Replaces each shipped tool-web row with the Exa MCP client and rewrites the declaration identity.
+// ABOUTME: Regenerates presets/*.patch.yml from the preset files shipped with DSH.
+// ABOUTME: The roster is empty. A spec replaces one shipped plugin row with the Exa MCP client.
 
 import {
   closeSync,
@@ -40,39 +40,8 @@ interface PresetSpec {
   replacedRow: string;
 }
 
-/** The presets this bundle publishes, in roster order. */
-const PRESETS: PresetSpec[] = [
-  {
-    source: "standard",
-    output: "m-standard.patch.yml",
-    declarationId: "preset-m-standard",
-    id: "m-standard",
-    name: "M-Standard",
-    description: "Standard preset without the native web tools; Exa MCP instead.",
-    order: 4,
-    replacedRow: "tool-web",
-  },
-  {
-    source: "ptc",
-    output: "m-ptc.patch.yml",
-    declarationId: "preset-m-ptc",
-    id: "m-ptc",
-    name: "M-PTC",
-    description: "My custom PTC mode.",
-    order: 5,
-    replacedRow: "tool-web",
-  },
-  {
-    source: "cordis",
-    output: "m-creator.patch.yml",
-    declarationId: "preset-m-creator",
-    id: "m-creator",
-    name: "M-Creator",
-    description: "Creator preset without the native web tools; Exa MCP instead.",
-    order: 6,
-    replacedRow: "tool-web",
-  },
-];
+/** The presets this bundle publishes, in roster order. Empty: no patch files are generated. */
+const PRESETS: PresetSpec[] = [];
 
 /** Where the generated files live. */
 const PRESETS_DIR = join(import.meta.dirname, "..", "presets");
@@ -101,7 +70,10 @@ const USAGE = [
   "Copies the shipped DSH preset list for each preset this package publishes, swaps",
   "its tool-web row for the Exa MCP client, and rewrites the declaration identity.",
   "",
-  "Presets: " + PRESETS.map((preset) => preset.source).join(", ") + " (default: all)",
+  "Presets: " +
+    (PRESETS.length === 0
+      ? "(none)"
+      : PRESETS.map((preset) => preset.source).join(", ") + " (default: all)"),
   "",
   "Options:",
   "  --check           Report stale files instead of writing them; exit 1 when stale.",
@@ -617,6 +589,13 @@ function selectPresets(names: string[]): PresetSpec[] {
 const options = parseArguments(process.argv.slice(2));
 if (options.help) {
   console.log(USAGE);
+  process.exit(0);
+}
+if (PRESETS.length === 0) {
+  if (options.presets.length > 0) {
+    fail('unknown preset "' + options.presets[0] + '"; this bundle declares no presets');
+  }
+  console.log("no presets configured; nothing to sync");
   process.exit(0);
 }
 

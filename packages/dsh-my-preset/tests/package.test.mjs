@@ -33,27 +33,14 @@ test("each locale selects its own published detail document", async () => {
   assert.equal(documents.size, LANGUAGES.length);
 });
 
-test("each preset replaces the native web tools with the Exa client", async () => {
+test("the bundle declares no presets", async () => {
+  assert.deepEqual(MANIFEST.dsh.bundle.patch, []);
   const directory = new URL("presets/", PACKAGE_ROOT);
-  const files = (await readdir(directory)).filter((name) => name.endsWith(".patch.yml")).sort();
-  assert.deepEqual(files, ["m-creator.patch.yml", "m-ptc.patch.yml", "m-standard.patch.yml"]);
-  for (const name of files) {
-    const text = await readFile(new URL(name, directory), "utf8");
-    const id = name.replace(/\.patch\.yml$/, "");
-    assert.doesNotMatch(
-      text,
-      /^\s*- id: tool-web$/m,
-      name + " must not mount the native web tools",
-    );
-    assert.equal(
-      text.match(/^\s*- id: mcp-exa$/gm)?.length,
-      1,
-      name + " must mount the Exa client once",
-    );
-    assert.match(
-      text,
-      new RegExp("^\\s*id: " + id + "$", "m"),
-      name + " must declare the " + id + " preset id",
-    );
+  let files = [];
+  try {
+    files = (await readdir(directory)).filter((name) => name.endsWith(".patch.yml"));
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
   }
+  assert.deepEqual(files, []);
 });

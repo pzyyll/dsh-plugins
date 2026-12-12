@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "My Presets",
-    "description": "Custom Agent presets",
+    "description": "Declares no custom presets.",
     "detail": "docs/detail.md"
   }
 }

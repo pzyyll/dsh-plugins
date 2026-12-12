@@ -2,7 +2,7 @@
 # ABOUTME: Uses the workspace formatter, Node.js, and the installed DSH without runtime dependencies.
 
 [tasks.sync-presets]
-description = "Regenerate presets/*.patch.yml from the presets the installed DSH ships"
+description = "Regenerate presets/*.patch.yml for each entry in PRESETS"
 run = "node scripts/sync-presets.ts"
 
 [tasks.check]
