@@ -6,6 +6,10 @@ pnpm workspace. Each directory under `packages/` is one installable dsh plugin.
 
 `pnpm-workspace.yaml` `catalog` is the only dependency version list. Manifests use `catalog:`.
 
+- If available, use `gh api` to read GitHub repository content. See `gh --help`.
+- Name branches `feat/*`, `fix/*`, or `refactor/*`.
+- Automatically submit all relevant changes, do not push.
+
 ## Install boundary
 
 `dsh plugin add` installs one package directory. A runtime dependency of a plugin is an external package. Use `workspace:` only for a build-time package that the published `dist` bundles.
