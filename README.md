@@ -35,7 +35,7 @@ The root task only installs the shared lockfile. Build and check each plugin in 
 
 ## Release
 
-Each package under `release-please-config.json` is versioned and tagged on its own. Plugin packages publish to npm. The VS Code extension's VSIX is attached to its GitHub Release, then published to the Visual Studio Marketplace. See [RELEASE.md](RELEASE.md).
+Each package under `release-please-config.json` is versioned and tagged on its own. `dsh-ide-selection` publishes to npm. `dsh-xai-auth` and `dsh-usages` do not. The VS Code extension's VSIX is attached to its GitHub Release, then published to the Visual Studio Marketplace. See [RELEASE.md](RELEASE.md).
 
 ## Install a plugin
 

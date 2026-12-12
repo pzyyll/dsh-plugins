@@ -6,14 +6,16 @@ Ship targets:
 
 | Package                                         | Tag                               | Latest publish                                                  |
 | ----------------------------------------------- | --------------------------------- | --------------------------------------------------------------- |
-| `packages/dsh-xai-auth`                         | `dsh-xai-auth-vX.Y.Z`             | npm package `@balaenis/dsh-xai-auth`                            |
+| `packages/dsh-xai-auth`                         | `dsh-xai-auth-vX.Y.Z`             | none; `"private": true`, npm publish skipped                    |
 | `packages/dsh-ide-selection`                    | `dsh-ide-selection-vX.Y.Z`        | npm package `@balaenis/dsh-ide-selection`                       |
 | `packages/dsh-ide-selection/ide-plugins/vscode` | `dsh-ide-selection-vscode-vX.Y.Z` | VSIX on that GitHub Release, then the Visual Studio Marketplace |
-| `packages/dsh-usages`                           | `dsh-usages-vX.Y.Z`               | npm package `@balaenis/dsh-usages`                              |
+| `packages/dsh-usages`                           | `dsh-usages-vX.Y.Z`               | none; `"private": true`, npm publish skipped                    |
 
-`next` (npm dist-tag only) is staged when a release PR opens or updates. The VS Code extension has no `next` publish: Marketplace releases are `latest` only.
+`dsh-xai-auth` and `dsh-usages` stay `"private": true`. release-please still versions, tags, and opens a GitHub Release for each. `release.yml` does not dispatch `publish.yml` for those paths, and `mise run publish` returns without staging.
 
-One release PR can list every package that changed. Merging it still tags and releases each package on its own. npm packages are only staged; a maintainer approves each stage with 2FA before that version is installable.
+`next` (npm dist-tag only) is staged when a release PR opens or updates, and only for plugin packages that are not `"private": true`. The VS Code extension has no `next` publish: Marketplace releases are `latest` only.
+
+One release PR can list every package that changed. Merging it still tags and releases each package on its own. Public npm packages are only staged; a maintainer approves each stage with 2FA before that version is installable.
 
 ## Repository layout
 
@@ -23,7 +25,7 @@ release-please-config.json        # one entry per package
 packages/<name>/package.json      # version release-please bumps
 ```
 
-Only list paths that contain a `package.json`. The VS Code extension stays `"private": true` so npm will not publish it. release-please still versions that package. Its release artifact is a VSIX.
+Only list paths that contain a `package.json`. `"private": true` keeps npm from publishing that package. The VS Code extension is private and is still released as a VSIX. `dsh-xai-auth` and `dsh-usages` are private and have no registry publish. release-please still versions every configured package.
 
 ## Conventional Commits
 
@@ -45,12 +47,12 @@ Tags include the component and a `v` prefix: `dsh-xai-auth-v0.1.0`, `dsh-ide-sel
 
 | Channel  | Trigger                      | Result                                                                                   |
 | -------- | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| `latest` | release PR merged            | release-please GitHub Release, then `publish.yml` stages the version                     |
-| `next`   | release PR opened or updated | stage npm `<last-release>-next.<commits>` for plugin packages; VS Code extension skipped |
+| `latest` | release PR merged            | release-please GitHub Release, then `publish.yml` stages public npm packages and publishes the VSIX |
+| `next`   | release PR opened or updated | stage npm `<last-release>-next.<commits>` for public plugin packages; private packages and the VS Code extension are skipped |
 
 `next` does not create a component tag. The count is commits since that package's last `component-v*` tag.
 
-Plugin packages are packed with `pnpm pack`, which replaces `catalog:` specifiers, then staged with `npm stage publish`. GitHub Actions uses OIDC trusted publishing and provenance. No `NPM_TOKEN`. Leave **Allow npm publish** unchecked: `npm stage publish` is always allowed, and direct publish is the path npm no longer recommends. The staged version stays private until a maintainer approves it with 2FA on the package's Staged Packages tab, or with `npm stage approve <id>`. **Allow npm dist-tag** stays unchecked; the stage command sets the channel itself.
+Public plugin packages are packed with `pnpm pack`, which replaces `catalog:` specifiers, then staged with `npm stage publish`. GitHub Actions uses OIDC trusted publishing and provenance. No `NPM_TOKEN`. Leave **Allow npm publish** unchecked: `npm stage publish` is always allowed, and direct publish is the path npm no longer recommends. The staged version stays private until a maintainer approves it with 2FA on the package's Staged Packages tab, or with `npm stage approve <id>`. **Allow npm dist-tag** stays unchecked; the stage command sets the channel itself.
 
 Extension `latest`, in order:
 
@@ -66,12 +68,14 @@ Do this once per package before automation can update it. Current manifest versi
 
 ### npm packages
 
+`packages/dsh-ide-selection` is the plugin package that publishes to npm. `packages/dsh-xai-auth` and `packages/dsh-usages` are private and are not staged.
+
 1. Confirm `version` is `0.1.0`, `repository.url` is `https://github.com/pzyyll/dsh-plugins.git`, and `files` / `exports` are the publish set.
 2. From the repo root, after `mise trust`, `mise install`, and `mise run install`, stage the package. npm must be 11.15.0 or newer. Staging does not make the version installable:
 
    ```sh
-   mise run publish --package packages/dsh-xai-auth --tag latest --dry-run
-   mise run publish --package packages/dsh-xai-auth --tag latest
+   mise run publish --package packages/dsh-ide-selection --tag latest --dry-run
+   mise run publish --package packages/dsh-ide-selection --tag latest
    npm stage list
    npm stage approve <id>
    ```
@@ -81,8 +85,8 @@ Do this once per package before automation can update it. Current manifest versi
 3. Tag the commit that was approved and push the tag:
 
    ```sh
-   git tag dsh-xai-auth-v0.1.0
-   git push origin dsh-xai-auth-v0.1.0
+   git tag dsh-ide-selection-v0.1.0
+   git push origin dsh-ide-selection-v0.1.0
    ```
 
 4. On npmjs.com, open the package's Trusted Publisher settings and allow GitHub Actions:
@@ -92,8 +96,6 @@ Do this once per package before automation can update it. Current manifest versi
    - Environment: empty, unless the job later uses a matching GitHub environment
    - Allow npm publish: leave unchecked
    - Allow npm dist-tag: leave unchecked
-
-Repeat for `packages/dsh-ide-selection` and tag `dsh-ide-selection-v0.1.0`.
 
 ### VS Code extension
 
@@ -107,8 +109,8 @@ Local `mise run publish` for the extension only builds the VSIX. Upload and Mark
 
 1. Push conventional commits to `main`.
 2. `release.yml` opens or updates one release PR with each package's version, `CHANGELOG.md`, and manifest bump.
-3. Opening that PR dispatches `next` staging. Packages with no new commits since their component tag skip themselves. Approve each staged `next` version before that dist-tag can be installed.
-4. Merging the PR creates each package's GitHub Release and dispatches `latest` staging for each released path. Approve those stages to make the versions installable.
+3. Opening that PR dispatches `next` staging for public plugin packages. Private packages and the VS Code extension are not dispatched. Packages with no new commits since their component tag skip themselves. Approve each staged `next` version before that dist-tag can be installed.
+4. Merging the PR creates each package's GitHub Release and dispatches `latest` for each released path that still publishes. Public npm packages are staged. The VS Code extension publishes its VSIX. Private packages are not dispatched. Approve npm stages to make those versions installable.
 
 Manual run: Actions → Publish Package → path such as `packages/dsh-ide-selection/ide-plugins/vscode`, channel `latest` or `next`.
 
@@ -127,5 +129,6 @@ git commit --allow-empty -m "chore: release dsh-xai-auth 1.0.0" -m "Release-As: 
 - Delete component tags. `next` uses them to decide whether an npm package changed.
 - Enable **Allow npm publish** for `publish.yml`. Plugin packages are staged, not published directly.
 - Publish a plugin package with `pnpm publish` or `npm publish`.
+- Clear `"private": true` on `dsh-xai-auth` or `dsh-usages`. Those packages stay off npm.
 - Publish the VS Code extension with `pnpm publish`, or attach its VSIX to a plugin npm package.
 - Publish a `next` VSIX to the Marketplace.

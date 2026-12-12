@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Stage one package on npm, or publish a VSIX to its GitHub Release and the Marketplace"
+#MISE description="Stage one public npm package, or publish a VSIX to its GitHub Release and the Marketplace"
 #USAGE flag "-p --package <path>" "Package dir, e.g. packages/dsh-xai-auth" default=""
 #USAGE flag "-t --tag <tag>" "Channel: latest or next" default="latest"
 #USAGE flag "-d --dry-run" "Build and print the stage command without staging"
@@ -50,8 +50,8 @@ IS_PRIVATE="$(printf '%s\n' "$META" | sed -n '4p')"
 PUBLISHER="$(printf '%s\n' "$META" | sed -n '5p')"
 
 if [ "$KIND" = "npm" ] && [ "$IS_PRIVATE" = "1" ]; then
-	echo "refusing to publish private package: $NAME" >&2
-	exit 1
+	echo "Skipping npm publish for private package: $NAME ($PKG)"
+	exit 0
 fi
 
 echo "Publishing $PKG ($KIND) channel=$TAG component=$COMPONENT"

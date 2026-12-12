@@ -35,7 +35,7 @@ pnpm install
 
 ## 发布
 
-`release-please-config.json` 中的每个包各自独立定版并打 tag。插件包发布到 npm。VS Code 扩展的 VSIX 会先附加到对应的 GitHub Release，再发布到 Visual Studio Marketplace。参见 [RELEASE.md](RELEASE.md)。
+`release-please-config.json` 中的每个包各自独立定版并打 tag。`dsh-ide-selection` 发布到 npm。`dsh-xai-auth` 和 `dsh-usages` 不发布到 npm。VS Code 扩展的 VSIX 会先附加到对应的 GitHub Release，再发布到 Visual Studio Marketplace。参见 [RELEASE.md](RELEASE.md)。
 
 ## 安装插件
 

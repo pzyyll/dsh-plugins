@@ -1,6 +1,7 @@
 {
   "name": "@balaenis/dsh-xai-auth",
   "version": "0.4.0",
+  "private": true,
   "description": "dsh plugin that signs in to an xAI SuperGrok subscription and serves it as the xai-supergrok model route.",
   "keywords": [
     "authentication",

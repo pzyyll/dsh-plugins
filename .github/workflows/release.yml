@@ -42,8 +42,15 @@ jobs:
           PATHS_RELEASED: ${{ needs.process.outputs.paths_released }}
         with:
           script: |
+            const fs = require('fs');
             const paths = JSON.parse(process.env.PATHS_RELEASED || '[]');
             for (const path of paths) {
+              const manifest = JSON.parse(fs.readFileSync(path + '/package.json', 'utf8'));
+              const marketplace = Boolean(manifest.engines && manifest.engines.vscode);
+              if (!marketplace && manifest.private === true) {
+                core.info(`skip npm publish for private package: ${path}`);
+                continue;
+              }
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -65,6 +72,10 @@ jobs:
               const manifest = JSON.parse(fs.readFileSync(path + '/package.json', 'utf8'));
               if (manifest.engines && manifest.engines.vscode) {
                 core.info(`skip next for Marketplace package: ${path}`);
+                continue;
+              }
+              if (manifest.private === true) {
+                core.info(`skip next for private npm package: ${path}`);
                 continue;
               }
               await github.rest.actions.createWorkflowDispatch({
