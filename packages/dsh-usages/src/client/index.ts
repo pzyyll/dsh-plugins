@@ -407,6 +407,9 @@ function actionLink(href: string, label: string, primary = false): ReactElement 
   );
 }
 
+/** Official OpenCode console. The quota API does not return this page. */
+const OPENCODE_CONSOLE_URL = "https://opencode.ai/console";
+
 /** DeepSeek links sit on the section title row. Absent when the account has no pages. */
 function deepseekActions(snapshot: UsageSnapshot, t: Translate): ReactNode {
   const reading = snapshot.deepseek;
@@ -419,6 +422,15 @@ function deepseekActions(snapshot: UsageSnapshot, t: Translate): ReactNode {
     { "data-dsh-usages-actions": "" },
     usageUrl === undefined ? null : actionLink(usageUrl, t("usageLink")),
     topUpUrl === undefined ? null : actionLink(topUpUrl, t("topUp"), true),
+  );
+}
+
+/** OpenCode details open the official console, including when the quota read failed. */
+function opencodeActions(t: Translate): ReactElement {
+  return createElement(
+    "div",
+    { "data-dsh-usages-actions": "" },
+    actionLink(OPENCODE_CONSOLE_URL, t("consoleLink")),
   );
 }
 
@@ -573,7 +585,11 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
                 "div",
                 { "data-dsh-usages-section-head": "" },
                 createElement("h3", null, channelName(snapshot, channel, t)),
-                channel === "deepseek" ? deepseekActions(snapshot, t) : null,
+                channel === "deepseek"
+                  ? deepseekActions(snapshot, t)
+                  : channel === "opencode-go"
+                    ? opencodeActions(t)
+                    : null,
               ),
               channel === "deepseek"
                 ? deepseekSection(snapshot, t, locale)
