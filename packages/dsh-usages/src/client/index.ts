@@ -430,7 +430,7 @@ function opencodeActions(t: Translate): ReactElement {
   return createElement(
     "div",
     { "data-dsh-usages-actions": "" },
-    actionLink(OPENCODE_CONSOLE_URL, t("consoleLink")),
+    actionLink(OPENCODE_CONSOLE_URL, t("usageLink")),
   );
 }
 
