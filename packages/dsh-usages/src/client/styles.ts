@@ -202,6 +202,8 @@ export const USAGE_CSS = `
   border: 2px solid color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
   border-top-color: color-mix(in srgb, var(--dsw-alias-label-primary) 72%, transparent);
   border-radius: 50%;
+  /* DSH rounds every surface with superellipse(1.5); the loading ring must stay circular. */
+  corner-shape: round;
   animation: dsh-usages-spin 0.8s linear infinite;
 }
 [data-dsh-usages-panel] {
