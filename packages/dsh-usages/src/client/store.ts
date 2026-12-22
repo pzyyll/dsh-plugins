@@ -1,7 +1,7 @@
 // ABOUTME: Share the latest usage snapshot between the floating capsule and its detail.
 // ABOUTME: Both seats subscribe, so a refresh updates the open panel without another registration.
 
-import type { Anchor, UsageSnapshot } from "../shared/model.js";
+import type { Anchor, UsageChannel, UsageSnapshot } from "../shared/model.js";
 
 export interface UsageState {
   readonly open: boolean;
@@ -11,6 +11,8 @@ export interface UsageState {
   readonly error: string | null;
   /** Channels that answered at least once. The rest are still being queried. */
   readonly answered: ReadonlySet<string>;
+  /** The channel the capsule is showing, so the open detail can put it first. */
+  readonly currentChannel: UsageChannel | null;
 }
 
 const listeners = new Set<() => void>();
@@ -22,6 +24,7 @@ let state: UsageState = {
   pending: true,
   error: null,
   answered: new Set<string>(),
+  currentChannel: null,
 };
 
 function commit(next: UsageState): void {
@@ -31,7 +34,8 @@ function commit(next: UsageState): void {
     next.snapshot === state.snapshot &&
     next.pending === state.pending &&
     next.error === state.error &&
-    next.answered === state.answered
+    next.answered === state.answered &&
+    next.currentChannel === state.currentChannel
   )
     return;
   state = next;
@@ -88,4 +92,10 @@ export function setUsageError(error: string, channels: readonly string[] = []): 
 
 export function setUsageOpen(open: boolean, anchor: Anchor | null): void {
   commit({ ...state, open, anchor });
+}
+
+/** Keep the detail's ordering in step with the channel the capsule renders. */
+export function setUsageCurrentChannel(channel: UsageChannel | null): void {
+  if (channel === state.currentChannel) return;
+  commit({ ...state, currentChannel: channel });
 }

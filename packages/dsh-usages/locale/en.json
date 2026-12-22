@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Usage",
-    "description": "A floating capsule on the content edge, with no channel name. A conversation follows its model. Away from a conversation, a configured DeepSeek channel shows its balance; otherwise the first configured channel shows. The OpenCode key stays on the host."
+    "description": "A floating capsule on the content edge, with no channel name. A conversation follows its model. Away from a conversation, a configured DeepSeek channel shows its balance; otherwise the first configured channel shows. The detail panel puts the displayed channel first and expanded, while other configured channels stay collapsed with an Expand all control. The OpenCode key stays on the host."
   },
   "rowLabel": "DeepSeek {deepseek}. OpenCode Go {opencode}.",
   "deepseek": "DeepSeek",
@@ -36,6 +36,9 @@
   "agoDay": "{value}d ago",
   "lastQuery": "Updated {time}",
   "details": "Usage details",
+  "current": "Current",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
   "requestFailed": "Could not refresh usage",
   "window.rolling": "5-hour",
   "window.weekly": "Weekly",

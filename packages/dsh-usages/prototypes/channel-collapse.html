@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dsh-usages · 用量详情渠道折叠原型</title>
+    <style>
+      :root {
+        --font-ui:
+          "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+          "PingFang SC", system-ui, sans-serif;
+        --radius-panel: 12px;
+        --warn: #f3ad1b;
+      }
+
+      html[data-theme="light"] {
+        color-scheme: light;
+        --focus: #2863dc;
+        --accent: #2863dc;
+        --accent-soft: rgba(40, 99, 220, 0.09);
+        --accent-border: rgba(40, 99, 220, 0.26);
+        --canvas: #eff2f6;
+        --harness: #ffffff;
+        --harness-muted: #687182;
+        --harness-border: #dde3eb;
+        --harness-soft: #f5f7fa;
+        --harness-strong: #1e2430;
+        --harness-strong-text: #ffffff;
+        --bg: #ffffff;
+        --surface-subtle: #f6f7f9;
+        --text: #1f2328;
+        --text-secondary: #646a73;
+        --text-tertiary: #6b7280;
+        --border: #e4e7eb;
+        --border-strong: #d9dde3;
+        --hover: rgba(31, 35, 40, 0.055);
+        --active: rgba(31, 35, 40, 0.09);
+        --brand: #2a2f36;
+        --primary-bg: #20242b;
+        --primary-hover: #343a43;
+        --primary-fg: #ffffff;
+        --track: rgba(31, 35, 40, 0.12);
+        --menu-bg: #ffffff;
+        --capsule-border: rgba(40, 99, 220, 0.25);
+        --panel-shadow: 0 1px 2px rgba(20, 26, 36, 0.08), 0 16px 40px rgba(20, 26, 36, 0.18);
+        --app-bg: #f6f8fb;
+        --app-surface: #ffffff;
+        --app-border: #e6eaf0;
+        --app-text: #313946;
+        --app-muted: #9aa4b2;
+        --app-skeleton: #e8edf4;
+        --app-bubble: #eaf1fb;
+        --stage-shadow: 0 18px 48px rgba(31, 41, 55, 0.1);
+        --chip-shadow: 0 8px 22px rgba(31, 41, 55, 0.1);
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --focus: #7aaaff;
+        --accent: #7aaaff;
+        --accent-soft: rgba(122, 170, 255, 0.13);
+        --accent-border: rgba(122, 170, 255, 0.27);
+        --canvas: #111214;
+        --harness: #1b1c1f;
+        --harness-muted: #9aa1ad;
+        --harness-border: #303239;
+        --harness-soft: #24262a;
+        --harness-strong: #f1f3f6;
+        --harness-strong-text: #18191b;
+        --bg: #232324;
+        --surface-subtle: #29292b;
+        --text: #f2f3f5;
+        --text-secondary: #a9adb5;
+        --text-tertiary: #8d929d;
+        --border: #3a3b40;
+        --border-strong: #4b4d54;
+        --hover: rgba(255, 255, 255, 0.065);
+        --active: rgba(255, 255, 255, 0.1);
+        --brand: #f0f1f3;
+        --primary-bg: #f2f3f5;
+        --primary-hover: #ffffff;
+        --primary-fg: #1c1d20;
+        --track: rgba(255, 255, 255, 0.14);
+        --menu-bg: #232324;
+        --capsule-border: rgba(122, 170, 255, 0.28);
+        --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 16px 40px rgba(0, 0, 0, 0.42);
+        --app-bg: #17181a;
+        --app-surface: #1d1f22;
+        --app-border: #2d3035;
+        --app-text: #cbd1da;
+        --app-muted: #69717e;
+        --app-skeleton: #292d33;
+        --app-bubble: #252b35;
+        --stage-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+        --chip-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        min-width: 320px;
+        background: var(--canvas);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--text);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      svg {
+        display: block;
+        flex: none;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .prototype-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 26px clamp(16px, 4vw, 48px) 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 3px;
+        width: 42px;
+        height: 42px;
+        padding-left: 12px;
+        border-radius: 13px;
+        background: var(--harness-strong);
+        color: var(--harness-strong-text);
+      }
+
+      .brand-mark i {
+        display: block;
+        height: 3px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .brand-mark i:nth-child(1) {
+        width: 18px;
+      }
+
+      .brand-mark i:nth-child(2) {
+        width: 12px;
+      }
+
+      .brand-mark i:nth-child(3) {
+        width: 15px;
+      }
+
+      .eyebrow {
+        margin: 0 0 3px;
+        color: var(--harness-muted);
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 16px;
+        letter-spacing: 0.045em;
+      }
+
+      .prototype-header h1 {
+        margin: 0;
+        color: var(--text);
+        font-size: clamp(20px, 2vw, 25px);
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -0.012em;
+      }
+
+      .status-chip {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 7px;
+        min-height: 30px;
+        padding: 0 11px;
+        border: 1px solid var(--harness-border);
+        border-radius: 999px;
+        background: var(--harness);
+        color: var(--harness-muted);
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+
+      .status-chip::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e9a51a;
+        box-shadow: 0 0 0 3px rgba(233, 165, 26, 0.14);
+        content: "";
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 22px;
+        align-items: start;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 clamp(16px, 4vw, 48px) 44px;
+      }
+
+      .demo-column {
+        min-width: 0;
+      }
+
+      .control-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border: 1px solid var(--harness-border);
+        border-radius: 14px;
+        background: var(--harness);
+        box-shadow: 0 1px 2px rgba(20, 26, 36, 0.04);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .control-label {
+        color: var(--harness-muted);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 16px;
+        white-space: nowrap;
+      }
+
+      .segmented {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 9px;
+        background: var(--harness-soft);
+      }
+
+      .seg-btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--harness-muted);
+        font-size: 12px;
+        font-weight: 550;
+        line-height: 18px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          background-color 160ms ease,
+          color 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--text);
+      }
+
+      .seg-btn[aria-pressed="true"] {
+        background: var(--harness);
+        color: var(--text);
+        box-shadow:
+          0 1px 2px rgba(20, 26, 36, 0.12),
+          0 0 0 1px var(--harness-border);
+      }
+
+      .seg-btn:focus-visible,
+      .reset-btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .reset-btn {
+        margin-left: auto;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--harness-muted);
+        font-size: 12px;
+        line-height: 18px;
+        cursor: pointer;
+      }
+
+      .reset-btn:hover {
+        color: var(--text);
+      }
+
+      .stage {
+        position: relative;
+        height: 660px;
+        overflow: hidden;
+        border: 1px solid var(--harness-border);
+        border-radius: 18px;
+        background: var(--app-bg);
+        box-shadow: var(--stage-shadow);
+        isolation: isolate;
+      }
+
+      /* Quiet application chrome, only to give the floating panel its real context. */
+      .mock-app {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 196px minmax(0, 1fr);
+        background:
+          radial-gradient(620px 280px at 78% 14%, var(--accent-soft), transparent 68%),
+          var(--app-bg);
+        color: var(--app-text);
+        user-select: none;
+      }
+
+      .mock-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        padding: 22px 18px;
+        border-right: 1px solid var(--app-border);
+        background: var(--app-surface);
+      }
+
+      .mock-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+      }
+
+      .mock-logo i {
+        display: block;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: var(--app-text);
+        opacity: 0.72;
+      }
+
+      .mock-line {
+        display: block;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--app-skeleton);
+      }
+
+      .mock-line.w45 {
+        width: 45%;
+      }
+
+      .mock-line.w75 {
+        width: 75%;
+      }
+
+      .mock-line.w90 {
+        width: 90%;
+      }
+
+      .mock-line.w35 {
+        width: 35%;
+      }
+
+      .mock-rail .mock-line:nth-child(2) {
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      .mock-rail .mock-line:nth-child(4) {
+        margin-top: 14px;
+        width: 100%;
+        opacity: 0.72;
+      }
+
+      .mock-rail .mock-line:nth-child(5) {
+        width: 82%;
+      }
+
+      .mock-rail .mock-line:nth-child(6) {
+        width: 68%;
+      }
+
+      .mock-rail .mock-line:nth-child(7) {
+        width: 88%;
+      }
+
+      .mock-main {
+        position: relative;
+        min-width: 0;
+        padding: 30px clamp(24px, 5vw, 56px);
+      }
+
+      .mock-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--app-muted);
+        font-size: 11px;
+        line-height: 18px;
+      }
+
+      .mock-pill {
+        padding: 2px 8px;
+        border: 1px solid var(--app-border);
+        border-radius: 999px;
+        background: var(--app-surface);
+      }
+
+      .mock-thread {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+        width: min(330px, 60%);
+        margin-top: 48px;
+        margin-left: auto;
+      }
+
+      .mock-user {
+        align-self: flex-end;
+        padding: 10px 14px;
+        border-radius: 14px 14px 4px 14px;
+        background: var(--app-bubble);
+        color: var(--app-text);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .mock-answer {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding-top: 4px;
+        opacity: 0.9;
+      }
+
+      .mock-composer {
+        position: absolute;
+        right: clamp(24px, 5vw, 56px);
+        bottom: 24px;
+        left: clamp(24px, 5vw, 56px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 66px;
+        padding: 0 15px 0 18px;
+        border: 1px solid var(--app-border);
+        border-radius: 16px;
+        background: var(--app-surface);
+        color: var(--app-muted);
+        font-size: 12px;
+        box-shadow: 0 8px 24px rgba(20, 26, 36, 0.06);
+      }
+
+      .mock-send {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 36%, var(--app-surface));
+        color: #ffffff;
+      }
+
+      .mock-send svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* dsh-usages panel: mirrors the plugin's field sizes and visual hierarchy. */
+      .usage-panel {
+        position: absolute;
+        bottom: 58px;
+        left: 8px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        width: min(360px, calc(100% - 16px));
+        max-height: min(480px, calc(100% - 76px));
+        padding: 16px 16px 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-panel);
+        background: var(--bg);
+        color: var(--text);
+        box-shadow: var(--panel-shadow);
+      }
+
+      .panel-head {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        margin: 0 -16px;
+        padding: 0 16px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+
+      .markbar {
+        width: 3px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--brand);
+      }
+
+      .panel-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0 -16px;
+        padding: 12px 16px 4px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-color: var(--border-strong) transparent;
+        scrollbar-width: thin;
+      }
+
+      .channel {
+        padding: 14px 0;
+      }
+
+      .channel:first-child {
+        padding-top: 0;
+      }
+
+      .channel + .channel {
+        border-top: 1px solid var(--border);
+      }
+
+      .channel.is-collapsed {
+        padding: 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .channel-heading {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin: 0;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+      }
+
+      .channel-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        min-width: 0;
+        margin: -5px -6px;
+        padding: 5px 6px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: 18px;
+        cursor: pointer;
+        transition: background-color 160ms ease;
+      }
+
+      .channel.is-collapsed .channel-toggle {
+        flex: 1 1 auto;
+        justify-content: space-between;
+        width: calc(100% + 16px);
+        margin: 0 -8px;
+        padding: 10px 8px;
+      }
+
+      @media (hover: hover) {
+        .channel-toggle:hover {
+          background: var(--hover);
+        }
+      }
+
+      .channel-toggle:active {
+        background: var(--active);
+      }
+
+      .channel-toggle:focus-visible,
+      .link-btn:focus-visible,
+      .foot-btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .chevron {
+        width: 14px;
+        height: 14px;
+        color: var(--text-tertiary);
+        transition: transform 180ms ease;
+      }
+
+      .channel.is-open .channel-toggle .chevron {
+        transform: rotate(180deg);
+      }
+
+      .current-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 6px;
+        border: 1px solid var(--accent-border);
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 650;
+        line-height: 16px;
+        white-space: nowrap;
+      }
+
+      .channel-actions {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .link-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0 10px;
+        border: 0.5px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        box-shadow: inset 0 0 0 0.5px var(--border-strong);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 160ms ease;
+      }
+
+      .link-btn.primary {
+        background: var(--primary-bg);
+        box-shadow: none;
+        color: var(--primary-fg);
+      }
+
+      @media (hover: hover) {
+        .link-btn:hover {
+          background: var(--hover);
+        }
+
+        .link-btn.primary:hover {
+          background: var(--primary-hover);
+        }
+      }
+
+      .link-btn:active {
+        background: var(--active);
+      }
+
+      .link-btn.primary:active {
+        background: var(--primary-hover);
+      }
+
+      .channel-body {
+        margin-top: 12px;
+      }
+
+      .balances {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--text) 4%, transparent);
+      }
+
+      .balance {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .balance + .balance {
+        padding-left: 12px;
+        border-left: 1px solid var(--border);
+      }
+
+      .balance-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .balance-figure {
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        line-height: 22px;
+      }
+
+      .windows {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .window {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .window-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .quota {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 16px;
+      }
+
+      .used {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        color: var(--text-tertiary);
+        font-size: 11px;
+        line-height: 16px;
+      }
+
+      .used strong {
+        color: var(--text);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        line-height: 16px;
+      }
+
+      .track {
+        height: 4px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--track);
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--brand);
+      }
+
+      .fill.low {
+        background: var(--warn);
+      }
+
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--text-tertiary);
+        font-size: 11px;
+        line-height: 16px;
+      }
+
+      .reset {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        white-space: nowrap;
+      }
+
+      .reset svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .panel-foot {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        margin: 0 -16px;
+        padding: 8px 12px 8px 16px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-subtle);
+      }
+
+      .foot-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 10px;
+        border: 0.5px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        box-shadow: inset 0 0 0 0.5px var(--border-strong);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 160ms ease;
+      }
+
+      @media (hover: hover) {
+        .foot-btn:hover:not(:disabled) {
+          background: var(--hover);
+        }
+      }
+
+      .foot-btn:active:not(:disabled) {
+        background: var(--active);
+      }
+
+      .foot-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+
+      .foot-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      #refresh {
+        margin-left: auto;
+      }
+
+      #refresh.is-spinning svg {
+        animation: spin 800ms linear infinite;
+      }
+
+      /* Floating capsule and prototype-only annotation beside it. */
+      .capsule-wrap {
+        position: absolute;
+        bottom: 14px;
+        left: 0;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .capsule {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 42px;
+        height: 32px;
+        padding: 0 12px;
+        border: 0.8px solid var(--capsule-border);
+        border-left-color: transparent;
+        border-radius: 0 12.8px 12.8px 0;
+        background: var(--menu-bg);
+        color: var(--text);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        line-height: 18px;
+        box-shadow: 0 6px 18px rgba(31, 41, 55, 0.12);
+      }
+
+      .capsule.is-ring {
+        padding: 4px 5px;
+      }
+
+      .ring {
+        width: 22px;
+        height: 22px;
+      }
+
+      .ring-track {
+        fill: none;
+        stroke: color-mix(in srgb, var(--text) 28%, transparent);
+        stroke-width: 2.4;
+      }
+
+      .ring-fill {
+        fill: none;
+        stroke: var(--text);
+        stroke-linecap: round;
+        stroke-width: 2.4;
+      }
+
+      .ring.low .ring-fill {
+        stroke: var(--warn);
+      }
+
+      .capsule-hint {
+        padding: 4px 9px;
+        border: 1px dashed var(--accent-border);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--harness) 86%, transparent);
+        color: var(--harness-muted);
+        font-size: 11px;
+        line-height: 16px;
+        white-space: nowrap;
+      }
+
+      .capsule-hint strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      .toast {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        z-index: 6;
+        max-width: calc(100% - 24px);
+        padding: 6px 12px;
+        border: 1px solid var(--harness-border);
+        border-radius: 999px;
+        background: var(--harness);
+        color: var(--text);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+        box-shadow: var(--chip-shadow);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -6px);
+        transition:
+          opacity 160ms ease,
+          transform 160ms ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .notes {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .note-card {
+        padding: 18px;
+        border: 1px solid var(--harness-border);
+        border-radius: 16px;
+        background: var(--harness);
+        box-shadow: 0 1px 2px rgba(20, 26, 36, 0.04);
+      }
+
+      .note-eyebrow {
+        margin: 0 0 5px;
+        color: var(--harness-muted);
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 16px;
+        letter-spacing: 0.05em;
+      }
+
+      .note-card h2 {
+        margin: 0 0 15px;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 22px;
+      }
+
+      .principle-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .principle {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+
+      .principle-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        background: var(--harness-soft);
+        color: var(--harness-muted);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .principle strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 19px;
+      }
+
+      .principle p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 19px;
+      }
+
+      .confirm-list {
+        counter-reset: confirm;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .confirm-list li {
+        position: relative;
+        padding-left: 27px;
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 19px;
+        counter-increment: confirm;
+      }
+
+      .confirm-list li::before {
+        position: absolute;
+        top: 1px;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: var(--harness-soft);
+        color: var(--harness-muted);
+        content: counter(confirm);
+        font-size: 10px;
+        font-weight: 650;
+        line-height: 18px;
+      }
+
+      .confirm-list strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      .note-foot {
+        margin: 14px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--harness-border);
+        color: var(--harness-muted);
+        font-size: 11px;
+        line-height: 18px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notes {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .prototype-header {
+          align-items: flex-start;
+          padding-top: 18px;
+        }
+
+        .status-chip {
+          display: none;
+        }
+
+        .stage {
+          height: 640px;
+        }
+
+        .mock-app {
+          grid-template-columns: 1fr;
+        }
+
+        .mock-rail {
+          display: none;
+        }
+
+        .mock-main {
+          padding: 24px 20px;
+        }
+
+        .mock-thread {
+          display: none;
+        }
+
+        .mock-composer {
+          right: 20px;
+          bottom: 20px;
+          left: 20px;
+        }
+
+        .notes {
+          grid-template-columns: 1fr;
+        }
+
+        .reset-btn {
+          margin-left: 0;
+        }
+
+        .control-bar {
+          gap: 10px 14px;
+          padding: 10px 12px;
+        }
+
+        .capsule-hint {
+          display: none;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .prototype-header {
+          gap: 12px;
+          padding-right: 14px;
+          padding-left: 14px;
+        }
+
+        .brand {
+          gap: 11px;
+        }
+
+        .brand-mark {
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          padding-left: 10px;
+        }
+
+        .prototype-header h1 {
+          font-size: 19px;
+        }
+
+        .workspace {
+          padding-right: 10px;
+          padding-left: 10px;
+        }
+
+        .control-bar {
+          border-radius: 12px;
+        }
+
+        .stage {
+          height: 640px;
+          border-radius: 14px;
+        }
+
+        .channel-actions {
+          gap: 6px;
+        }
+
+        .link-btn {
+          padding: 0 8px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="prototype-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <p class="eyebrow">dsh-usages / 交互原型</p>
+          <h1>用量详情：当前渠道优先</h1>
+        </div>
+      </div>
+      <span class="status-chip">原型 · 待确认后修改源码</span>
+    </header>
+
+    <main class="workspace">
+      <div class="demo-column">
+        <div class="control-bar" aria-label="原型状态控制">
+          <div class="control-group">
+            <span id="channel-control-label" class="control-label">模拟当前渠道</span>
+            <div class="segmented" role="group" aria-labelledby="channel-control-label">
+              <button
+                class="seg-btn"
+                type="button"
+                data-channel-choice="deepseek"
+                aria-pressed="true"
+              >
+                DeepSeek
+              </button>
+              <button
+                class="seg-btn"
+                type="button"
+                data-channel-choice="opencode-go"
+                aria-pressed="false"
+              >
+                OpenCode Go
+              </button>
+              <button
+                class="seg-btn"
+                type="button"
+                data-channel-choice="supergrok"
+                aria-pressed="false"
+              >
+                SuperGrok
+              </button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span id="theme-control-label" class="control-label">主题</span>
+            <div class="segmented" role="group" aria-labelledby="theme-control-label">
+              <button class="seg-btn" type="button" data-theme-choice="light" aria-pressed="true">
+                亮色
+              </button>
+              <button class="seg-btn" type="button" data-theme-choice="dark" aria-pressed="false">
+                暗色
+              </button>
+            </div>
+          </div>
+          <button id="reset-prototype" class="reset-btn" type="button">重置原型</button>
+        </div>
+
+        <div class="stage" role="group" aria-label="用量详情交互演示">
+          <div class="mock-app" aria-hidden="true">
+            <aside class="mock-rail">
+              <div class="mock-logo"><i></i><span>DSH</span></div>
+              <span class="mock-line"></span>
+              <span class="mock-line w75"></span>
+              <span class="mock-line w90"></span>
+              <span class="mock-line w45"></span>
+              <span class="mock-line w75"></span>
+              <span class="mock-line w35"></span>
+            </aside>
+            <div class="mock-main">
+              <div class="mock-topline">
+                <span>示意工作区</span>
+                <span class="mock-pill">示意内容</span>
+              </div>
+              <div class="mock-thread">
+                <div class="mock-user">帮我看看本月的用量。</div>
+                <div class="mock-answer">
+                  <span class="mock-line w35"></span>
+                  <span class="mock-line w90"></span>
+                  <span class="mock-line w75"></span>
+                  <span class="mock-line w45"></span>
+                </div>
+              </div>
+              <div class="mock-composer">
+                <span>输入消息…</span>
+                <span class="mock-send">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M8 12V4m0 0L4.5 7.5M8 4l3.5 3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="capsule-wrap" aria-hidden="true">
+            <div id="capsule" class="capsule"></div>
+            <span class="capsule-hint">原型标注：<strong>胶囊与首位同步</strong></span>
+          </div>
+
+          <section
+            id="usage-panel"
+            class="usage-panel"
+            role="dialog"
+            aria-labelledby="panel-title"
+            tabindex="-1"
+          >
+            <header class="panel-head">
+              <span class="markbar" aria-hidden="true"></span>
+              <h2 id="panel-title">用量详情</h2>
+            </header>
+            <div id="panel-body" class="panel-body"></div>
+            <footer class="panel-foot">
+              <button
+                id="expand-all"
+                class="foot-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls=""
+              >
+                <span id="expand-icon" aria-hidden="true"></span>
+                <span id="expand-label">展开全部</span>
+              </button>
+              <button id="refresh" class="foot-btn" type="button" aria-busy="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span id="refresh-label">刷新</span>
+              </button>
+            </footer>
+          </section>
+
+          <div id="prototype-toast" class="toast" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <aside class="notes" aria-label="原型说明">
+        <section class="note-card">
+          <p class="note-eyebrow">交互说明</p>
+          <h2>这一版的设计意图</h2>
+          <ol class="principle-list">
+            <li class="principle">
+              <span class="principle-num" aria-hidden="true">1</span>
+              <div>
+                <strong>当前渠道置顶并完整展示</strong>
+                <p>
+                  与胶囊正在显示的渠道一致：会话中跟随模型渠道，离开会话时跟随默认渠道。标题旁用「当前」小标记说明原因。
+                </p>
+              </div>
+            </li>
+            <li class="principle">
+              <span class="principle-num" aria-hidden="true">2</span>
+              <div>
+                <strong>其它渠道默认收起</strong>
+                <p>
+                  只保留一行可点击的渠道名，不显示额度详情和跳转按钮。点击某个标题可以单独展开它。
+                </p>
+              </div>
+            </li>
+            <li class="principle">
+              <span class="principle-num" aria-hidden="true">3</span>
+              <div>
+                <strong>底部新增「展开全部」</strong>
+                <p>
+                  位于底部左侧，一次展开其余渠道；全部展开后变为「收起全部」。「刷新」仍在右侧，标题栏和底部固定。
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="note-card">
+          <p class="note-eyebrow">待你确认</p>
+          <h2>三个关键细节</h2>
+          <ul class="confirm-list">
+            <li>
+              <strong>其它渠道保留标题行</strong>：默认折叠而不是完全隐藏，点击标题行可以单独展开。
+            </li>
+            <li>
+              <strong>展开全部可以反向收起</strong
+              >：展开后按钮显示「收起全部」；只有一个渠道时隐藏此按钮。
+            </li>
+            <li>
+              <strong>切换当前渠道回到默认态</strong
+              >：新的当前渠道移到首位并展开，其它渠道重新收起。
+            </li>
+          </ul>
+          <p class="note-foot">
+            数值为示意数据，并非实时用量。上方可切换当前渠道与亮暗主题；这是独立原型
+            HTML，目前未改动插件源码。
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+
+    <script>
+      const ICON_CHEVRON_DOWN =
+        '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const ICON_FOOT_DOWN =
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const ICON_FOOT_UP =
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const ICON_CLOCK =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      function ringHtml(remaining, low) {
+        return (
+          '<svg class="ring' +
+          (low ? " low" : "") +
+          '" viewBox="0 0 32 32" aria-hidden="true">' +
+          '<circle class="ring-track" cx="16" cy="16" r="10"/>' +
+          '<circle class="ring-fill" cx="16" cy="16" r="10" pathLength="100" stroke-dasharray="' +
+          remaining +
+          ' 100" transform="rotate(-90 16 16)"/>' +
+          "</svg>"
+        );
+      }
+
+      function windowsHtml(windows) {
+        return (
+          '<div class="windows">' +
+          windows
+            .map((window) => {
+              const low = window.remaining < 20;
+              return (
+                '<div class="window">' +
+                '<div class="window-top">' +
+                '<span class="quota">' +
+                window.label +
+                "</span>" +
+                '<span class="used"><span>已用</span><strong>' +
+                window.used +
+                "%</strong></span>" +
+                "</div>" +
+                '<div class="track" aria-hidden="true"><div class="fill' +
+                (low ? " low" : "") +
+                '" style="width:' +
+                window.remaining +
+                '%"></div></div>' +
+                '<div class="meta"><span>剩余 ' +
+                window.remaining +
+                '%</span><span class="reset">' +
+                ICON_CLOCK +
+                "<span>" +
+                window.reset +
+                "</span></span></div>" +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+
+      const CHANNELS = [
+        {
+          id: "deepseek",
+          name: "DeepSeek",
+          kind: "money",
+          capsule: '<span class="capsule-money">¥54.02</span>',
+          actions: [{ label: "用量明细" }, { label: "充值", primary: true }],
+          body:
+            '<div class="balances">' +
+            '<div class="balance"><span class="balance-label">可用余额</span><span class="balance-figure">¥54.02</span></div>' +
+            '<div class="balance"><span class="balance-label">赠送金额</span><span class="balance-figure">¥0.00</span></div>' +
+            "</div>",
+        },
+        {
+          id: "opencode-go",
+          name: "OpenCode Go",
+          kind: "ring",
+          capsule: ringHtml(100, false),
+          actions: [{ label: "用量明细" }],
+          body: windowsHtml([
+            {
+              label: "5 小时",
+              used: 0,
+              remaining: 100,
+              reset: "4 小时 36 分后重置",
+            },
+            {
+              label: "每周",
+              used: 1,
+              remaining: 99,
+              reset: "6 天 18 小时后重置",
+            },
+            {
+              label: "每月",
+              used: 4,
+              remaining: 96,
+              reset: "28 天 6 小时后重置",
+            },
+          ]),
+        },
+        {
+          id: "supergrok",
+          name: "SuperGrok",
+          kind: "ring",
+          capsule: ringHtml(9, true),
+          actions: [],
+          body: windowsHtml([
+            {
+              label: "每周",
+              used: 91,
+              remaining: 9,
+              reset: "12 小时 59 分后重置",
+            },
+          ]),
+        },
+      ];
+
+      const state = {
+        currentId: "deepseek",
+        expanded: new Set(),
+        refreshPending: false,
+        theme: "light",
+      };
+
+      const panelBody = document.getElementById("panel-body");
+      const capsule = document.getElementById("capsule");
+      const expandAll = document.getElementById("expand-all");
+      const expandLabel = document.getElementById("expand-label");
+      const expandIcon = document.getElementById("expand-icon");
+      const refreshButton = document.getElementById("refresh");
+      const refreshLabel = document.getElementById("refresh-label");
+      const liveRegion = document.getElementById("live-region");
+      const toast = document.getElementById("prototype-toast");
+      const channelChoices = Array.from(document.querySelectorAll("[data-channel-choice]"));
+      const themeChoices = Array.from(document.querySelectorAll("[data-theme-choice]"));
+      let toastTimer;
+      let refreshTimer;
+
+      function currentChannel() {
+        return CHANNELS.find((channel) => channel.id === state.currentId);
+      }
+
+      function otherChannels() {
+        return CHANNELS.filter((channel) => channel.id !== state.currentId);
+      }
+
+      function announce(message) {
+        liveRegion.textContent = "";
+        requestAnimationFrame(() => {
+          liveRegion.textContent = message;
+        });
+      }
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        toastTimer = window.setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2300);
+      }
+
+      function actionButtons(channel) {
+        if (channel.actions.length === 0) return "";
+        return (
+          '<div class="channel-actions">' +
+          channel.actions
+            .map(
+              (action) =>
+                '<button type="button" class="link-btn' +
+                (action.primary ? " primary" : "") +
+                '" data-demo-link="' +
+                action.label +
+                '">' +
+                action.label +
+                "</button>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+
+      function channelMarkup(channel, isCurrent) {
+        const open = isCurrent || state.expanded.has(channel.id);
+        const titleId = "channel-title-" + channel.id;
+        const bodyId = "channel-body-" + channel.id;
+        const heading = isCurrent
+          ? "<span>" + channel.name + '</span><span class="current-badge">当前</span>'
+          : '<button class="channel-toggle" type="button" data-channel-toggle="' +
+            channel.id +
+            '" aria-expanded="' +
+            open +
+            '" aria-controls="' +
+            bodyId +
+            '"><span>' +
+            channel.name +
+            "</span>" +
+            ICON_CHEVRON_DOWN +
+            "</button>";
+        return (
+          '<section class="channel ' +
+          (isCurrent ? "is-current " : "") +
+          (open ? "is-open" : "is-collapsed") +
+          '" data-channel="' +
+          channel.id +
+          '" aria-labelledby="' +
+          titleId +
+          '">' +
+          '<div class="section-head">' +
+          '<h3 class="channel-heading" id="' +
+          titleId +
+          '">' +
+          heading +
+          "</h3>" +
+          (open ? actionButtons(channel) : "") +
+          "</div>" +
+          '<div class="channel-body" id="' +
+          bodyId +
+          '"' +
+          (open ? "" : " hidden") +
+          ">" +
+          channel.body +
+          "</div>" +
+          "</section>"
+        );
+      }
+
+      function renderPanel(options = {}) {
+        const current = currentChannel();
+        const ordered = [current, ...otherChannels()];
+        const scrollTop = options.resetScroll ? 0 : panelBody.scrollTop;
+        panelBody.innerHTML = ordered
+          .map((channel) => channelMarkup(channel, channel.id === current.id))
+          .join("");
+        panelBody.scrollTop = scrollTop;
+        if (options.focusChannelId !== undefined) {
+          requestAnimationFrame(() => {
+            panelBody
+              .querySelector('[data-channel-toggle="' + options.focusChannelId + '"]')
+              ?.focus({ preventScroll: true });
+          });
+        }
+      }
+
+      function renderCapsule() {
+        const current = currentChannel();
+        capsule.className = "capsule" + (current.kind === "ring" ? " is-ring" : "");
+        capsule.innerHTML = current.capsule;
+      }
+
+      function renderFooter() {
+        const others = otherChannels();
+        const allExpanded =
+          others.length > 0 && others.every((channel) => state.expanded.has(channel.id));
+        expandAll.hidden = others.length === 0;
+        if (others.length > 0) {
+          expandAll.setAttribute("aria-expanded", String(allExpanded));
+          expandAll.setAttribute(
+            "aria-controls",
+            others.map((channel) => "channel-body-" + channel.id).join(" "),
+          );
+          expandLabel.textContent = allExpanded ? "收起全部" : "展开全部";
+          expandIcon.innerHTML = allExpanded ? ICON_FOOT_UP : ICON_FOOT_DOWN;
+        }
+        refreshButton.disabled = state.refreshPending;
+        refreshButton.setAttribute("aria-busy", String(state.refreshPending));
+        refreshButton.classList.toggle("is-spinning", state.refreshPending);
+        refreshLabel.textContent = state.refreshPending ? "刷新中" : "刷新";
+      }
+
+      function syncControls() {
+        for (const button of channelChoices) {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.channelChoice === state.currentId),
+          );
+        }
+        for (const button of themeChoices) {
+          button.setAttribute("aria-pressed", String(button.dataset.themeChoice === state.theme));
+        }
+      }
+
+      function renderAll(options = {}) {
+        renderPanel(options);
+        renderCapsule();
+        renderFooter();
+        syncControls();
+      }
+
+      function setTheme(theme) {
+        state.theme = theme;
+        document.documentElement.dataset.theme = theme;
+        syncControls();
+      }
+
+      panelBody.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target === null) return;
+        const toggle = target.closest("[data-channel-toggle]");
+        if (toggle !== null) {
+          const channelId = toggle.dataset.channelToggle;
+          const channel = CHANNELS.find((item) => item.id === channelId);
+          if (channel === undefined) return;
+          const wasExpanded = state.expanded.has(channelId);
+          if (wasExpanded) state.expanded.delete(channelId);
+          else state.expanded.add(channelId);
+          renderPanel({ focusChannelId: channelId });
+          renderFooter();
+          announce(channel.name + (wasExpanded ? " 已收起" : " 已展开"));
+          return;
+        }
+        const demoLink = target.closest("[data-demo-link]");
+        if (demoLink !== null) {
+          showToast("原型示意：不会打开「" + demoLink.dataset.demoLink + "」链接");
+        }
+      });
+
+      expandAll.addEventListener("click", () => {
+        const others = otherChannels();
+        if (others.length === 0) return;
+        const allExpanded = others.every((channel) => state.expanded.has(channel.id));
+        if (allExpanded) {
+          state.expanded.clear();
+          announce("已收起全部其它渠道");
+        } else {
+          for (const channel of others) state.expanded.add(channel.id);
+          announce("已展开全部 " + others.length + " 个其它渠道");
+        }
+        renderPanel();
+        renderFooter();
+      });
+
+      for (const button of channelChoices) {
+        button.addEventListener("click", () => {
+          const channelId = button.dataset.channelChoice;
+          if (channelId === undefined || channelId === state.currentId) return;
+          state.currentId = channelId;
+          state.expanded.clear();
+          renderAll({ resetScroll: true });
+          announce("当前渠道已切换为 " + currentChannel().name + "，其它渠道已收起");
+        });
+      }
+
+      for (const button of themeChoices) {
+        button.addEventListener("click", () => {
+          const theme = button.dataset.themeChoice;
+          if (theme !== "light" && theme !== "dark") return;
+          setTheme(theme);
+        });
+      }
+
+      refreshButton.addEventListener("click", () => {
+        if (state.refreshPending) return;
+        state.refreshPending = true;
+        renderFooter();
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+          state.refreshPending = false;
+          renderFooter();
+          announce("用量已刷新");
+          showToast("用量已刷新（原型示意）");
+        }, 900);
+      });
+
+      document.getElementById("reset-prototype").addEventListener("click", () => {
+        window.clearTimeout(refreshTimer);
+        window.clearTimeout(toastTimer);
+        state.currentId = CHANNELS[0].id;
+        state.expanded.clear();
+        state.refreshPending = false;
+        toast.classList.remove("is-visible");
+        const followed = window.matchMedia?.("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        setTheme(followed);
+        renderAll({ resetScroll: true });
+        announce("原型已重置");
+        showToast("已重置原型");
+      });
+
+      const preferredTheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      setTheme(preferredTheme);
+      renderAll();
+    </script>
+  </body>
+</html>

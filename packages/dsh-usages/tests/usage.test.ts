@@ -13,13 +13,19 @@ import {
 } from "../src/host/read.js";
 import { UsageService } from "../src/host/service.js";
 import { normalizeSourceReading, UsageSourceRegistry } from "../src/host/sources.js";
-import { setUsageError, setUsageSnapshot, usageState } from "../src/client/store.js";
+import {
+  setUsageCurrentChannel,
+  setUsageError,
+  setUsageSnapshot,
+  usageState,
+} from "../src/client/store.js";
 import {
   buttonFact,
   channelForProvider,
   compactMark,
   configuredChannels,
   defaultChannel,
+  detailChannels,
   dictionaries,
   formatAgo,
   formatAmount,
@@ -305,6 +311,58 @@ describe("sidebar wording", () => {
   });
 });
 
+describe("detail channels", () => {
+  const snapshot = {
+    deepseek: {
+      status: "ready" as const,
+      wallets: [{ currency: "CNY", balance: "54.02" }],
+      bonusWallets: [],
+    },
+    opencodeGo: {
+      status: "ready" as const,
+      fetchedAt: 1_000,
+      windows: [{ id: "rolling" as const, status: "ok", usedPercent: 11, remainingPercent: 89 }],
+    },
+    sources: [
+      {
+        id: "xai-supergrok",
+        providers: ["xai-supergrok"],
+        reading: {
+          status: "ready" as const,
+          title: "SuperGrok",
+          windows: [{ id: "week", label: "Weekly", usedPercent: 91, remainingPercent: 9 }],
+        },
+      },
+    ],
+  };
+
+  it("puts the current configured channel first and only opens it by default", () => {
+    expect(detailChannels(snapshot, "opencode-go", new Set())).toEqual([
+      { channel: "opencode-go", current: true, expanded: true },
+      { channel: "deepseek", current: false, expanded: false },
+      { channel: "xai-supergrok", current: false, expanded: false },
+    ]);
+  });
+
+  it("keeps remaining channels in configured order and reflects user-expanded rows", () => {
+    expect(detailChannels(snapshot, "opencode-go", new Set(["xai-supergrok"]))).toEqual([
+      { channel: "opencode-go", current: true, expanded: true },
+      { channel: "deepseek", current: false, expanded: false },
+      { channel: "xai-supergrok", current: false, expanded: true },
+    ]);
+  });
+
+  it("omits an unconfigured current channel and leaves the configured list closed", () => {
+    expect(
+      detailChannels(
+        { deepseek: { status: "signed-out" }, opencodeGo: snapshot.opencodeGo },
+        "deepseek",
+        new Set(),
+      ),
+    ).toEqual([{ channel: "opencode-go", current: false, expanded: false }]);
+  });
+});
+
 describe("reset countdown", () => {
   const now = Date.parse("2026-11-15T00:00:00Z");
 
@@ -413,6 +471,18 @@ describe("loading a channel", () => {
     expect(usageState().answered.has("opencode-go")).toBe(true);
     expect(usageState().error).toBe("request failed");
     expect(usageState().pending).toBe(false);
+  });
+});
+
+describe("detail current channel", () => {
+  it("publishes the capsule channel without redundant notifications", () => {
+    setUsageCurrentChannel("opencode-go");
+    expect(usageState().currentChannel).toBe("opencode-go");
+    const unchanged = usageState();
+    setUsageCurrentChannel("opencode-go");
+    expect(usageState()).toBe(unchanged);
+    setUsageCurrentChannel(null);
+    expect(usageState().currentChannel).toBeNull();
   });
 });
 
