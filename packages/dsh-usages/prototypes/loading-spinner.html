@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dsh-usages · loading spinner 提取预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: #111214;
+        --card: #1a1c20;
+        --tile: #17181b;
+        --line: rgba(255, 255, 255, 0.09);
+        --text: #f2f3f5;
+        --muted: #9aa1ad;
+        --faint: #717985;
+        --accent: #7aaaff;
+        --font-ui:
+          "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+          "PingFang SC", system-ui, sans-serif;
+        --font-mono:
+          "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+        /* Host design tokens used by the extracted capsule spinner. */
+        --dsw-alias-label-primary: #f2f3f5;
+        --dsw-specific-menu: #232324;
+        --dsw-static-blue-450: #7aaaff;
+        --dsw-elevation-prominent: 0 6px 18px rgba(0, 0, 0, 0.24);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 28px 18px;
+        background:
+          radial-gradient(720px 380px at 17% -5%, rgba(122, 170, 255, 0.1), transparent 70%),
+          var(--canvas);
+        color: var(--text);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .card {
+        width: min(820px, 100%);
+        padding: 26px 28px 24px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: color-mix(in srgb, var(--card) 94%, transparent);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+      }
+
+      .eyebrow {
+        margin: 0 0 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 16px;
+        letter-spacing: 0.06em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      .lede {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 19px;
+      }
+
+      .lede code {
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .specimens {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .specimen {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 242px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 1.2px) 0
+            0 / 16px 16px,
+          var(--tile);
+      }
+
+      .specimen-tag {
+        position: absolute;
+        top: 13px;
+        left: 15px;
+        z-index: 2;
+        padding: 2px 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(17, 18, 20, 0.72);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+
+      .specimen-foot {
+        position: absolute;
+        bottom: 12px;
+        left: 0;
+        width: 100%;
+        color: var(--faint);
+        font-size: 10px;
+        line-height: 16px;
+        text-align: center;
+      }
+
+      .zoom-slot {
+        display: grid;
+        width: 84px;
+        height: 84px;
+        margin-bottom: 12px;
+        place-items: center;
+      }
+
+      /*
+       * Exact plugin rules for the capsule shell and spinner, copied from
+       * src/client/styles.ts. Only .specimen-float's position is adapted so the
+       * capsule can be docked inside the specimen rather than the real viewport.
+       */
+      [data-dsh-usages-float] {
+        position: fixed;
+        z-index: 40;
+        display: flex;
+        width: max-content;
+        height: 32px;
+      }
+      [data-dsh-usages-float] [data-dsh-usages-trigger] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0 12px;
+        border: 0.8px solid color-mix(in srgb, var(--dsw-static-blue-450) 24%, transparent);
+        border-radius: 12.8px;
+        background: var(--dsw-specific-menu);
+        color: var(--dsw-alias-label-primary);
+        font: inherit;
+        line-height: 18px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-app-region: no-drag;
+        box-shadow: var(--dsw-elevation-prominent);
+        transition: box-shadow 160ms ease;
+      }
+      [data-dsh-usages-float][data-edge="left"]:not([data-dragging="true"])
+        [data-dsh-usages-trigger] {
+        border-radius: 0 12.8px 12.8px 0;
+        border-left-color: transparent;
+      }
+      [data-dsh-usages-float] [role="status"] {
+        cursor: default;
+      }
+      [data-dsh-usages-spinner] {
+        flex: none;
+        box-sizing: border-box;
+        width: 14px;
+        height: 14px;
+        border: 2px solid color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
+        border-top-color: color-mix(in srgb, var(--dsw-alias-label-primary) 72%, transparent);
+        border-radius: 50%;
+        animation: dsh-usages-spin 0.8s linear infinite;
+      }
+      @keyframes dsh-usages-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-dsh-usages-spinner] {
+          animation: none;
+          transition: none;
+        }
+      }
+
+      .specimen-float {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        z-index: 1;
+        transform: translateY(-50%);
+      }
+
+      .zoom-slot > [data-dsh-usages-spinner] {
+        /* Same element and keyframes; scale only makes the 14px spinner readable here. */
+        scale: 6;
+      }
+
+      .source {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .source-item {
+        min-width: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: rgba(17, 18, 20, 0.45);
+      }
+
+      .source-key {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 650;
+        line-height: 16px;
+        letter-spacing: 0.04em;
+      }
+
+      .source code {
+        display: block;
+        overflow: hidden;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 17px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          align-items: start;
+          padding: 14px 12px;
+        }
+
+        .card {
+          padding: 20px 16px 18px;
+          border-radius: 16px;
+        }
+
+        .specimens,
+        .source {
+          grid-template-columns: 1fr;
+        }
+
+        .specimen {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">dsh-usages · 提取预览</p>
+      <h1>胶囊 loading spinner</h1>
+      <p class="lede">
+        从真实源码提取的 <code>spinner()</code> 与
+        <code>[data-dsh-usages-spinner]</code> 样式；左边是胶囊停靠在左侧时的实际大小。
+      </p>
+
+      <div class="specimens">
+        <section class="specimen" aria-label="实际尺寸">
+          <span class="specimen-tag">实际尺寸 · 胶囊停靠位置</span>
+          <div class="specimen-float" data-dsh-usages-float data-edge="left" data-face="pending">
+            <span data-dsh-usages-trigger role="status" aria-label="加载中">
+              <span data-dsh-usages-spinner aria-hidden="true"></span>
+            </span>
+          </div>
+          <span class="specimen-foot">加载态胶囊约 40 × 32px，spinner 为 14px</span>
+        </section>
+
+        <section class="specimen" aria-label="放大六倍">
+          <span class="specimen-tag">同一个 spinner · 放大 6 倍</span>
+          <div class="zoom-slot">
+            <span data-dsh-usages-spinner aria-hidden="true"></span>
+          </div>
+          <span class="specimen-foot">14px 圆环 · 2px 边框 · 0.8 秒 / 圈</span>
+        </section>
+      </div>
+
+      <div class="source" aria-label="来源">
+        <div class="source-item">
+          <span class="source-key">ELEMENT</span>
+          <code>index.ts → spinner(): span[data-dsh-usages-spinner]</code>
+        </div>
+        <div class="source-item">
+          <span class="source-key">MOTION</span>
+          <code>styles.ts → dsh-usages-spin { rotate(360deg) }</code>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
