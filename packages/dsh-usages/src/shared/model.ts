@@ -465,6 +465,34 @@ export function configuredChannels(snapshot: UsageSnapshot): readonly UsageChann
   return channels;
 }
 
+/** One configured channel in the detail list, with its default current-first state. */
+export interface DetailChannel {
+  readonly channel: UsageChannel;
+  readonly current: boolean;
+  readonly expanded: boolean;
+}
+
+/**
+ * Put the channel the capsule is displaying first, then keep the other configured
+ * channels in their existing order. Only the current channel starts expanded; the
+ * remaining channels follow the ids currently expanded by the user.
+ */
+export function detailChannels(
+  snapshot: UsageSnapshot,
+  current: UsageChannel | null,
+  expanded: ReadonlySet<UsageChannel>,
+): readonly DetailChannel[] {
+  const configured = configuredChannels(snapshot);
+  const active = current !== null && configured.includes(current) ? current : null;
+  const ordered =
+    active === null ? configured : [active, ...configured.filter((channel) => channel !== active)];
+  return ordered.map((channel) => ({
+    channel,
+    current: channel === active,
+    expanded: channel === active || expanded.has(channel),
+  }));
+}
+
 /** One sidebar fact for the active channel, or nothing when that channel is not configured. */
 export function buttonFact(
   snapshot: UsageSnapshot,

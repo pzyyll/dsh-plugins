@@ -2,7 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Shows one usage amount in a floating capsule on the content edge, with no channel name. During a conversation it follows the session model. Away from a conversation it shows the DeepSeek balance when that channel is configured, and otherwise the first configured channel. Click it to open every configured channel.
+Shows one usage amount in a floating capsule on the content edge, with no channel name. During a conversation it follows the session model. Away from a conversation it shows the DeepSeek balance when that channel is configured, and otherwise the first configured channel.
+
+Click the capsule to open the usage details. The channel currently shown by the capsule is listed first and expanded; other configured channels start collapsed as single-line headings and can be opened individually. The bottom of the panel has an Expand all button, which becomes Collapse all when every other channel is open. With only one configured channel, that button is hidden.
 
 The OpenCode key stays on the host. The plugin reads `OPENCODE_GO_API_KEY` from the credential store, then from the process environment. It never sends the key to the page.
 

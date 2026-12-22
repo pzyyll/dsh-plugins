@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "用量",
-    "description": "在内容区边缘显示悬浮胶囊，不写渠道名。会话里跟随当前模型。离开会话时，已配置 DeepSeek 就显示其余额，否则显示第一个已配置渠道。OpenCode 密钥只留在主机侧。"
+    "description": "在内容区边缘显示悬浮胶囊，不写渠道名。会话里跟随当前模型。离开会话时，已配置 DeepSeek 就显示其余额，否则显示第一个已配置渠道。详情面板置顶并展开当前渠道，其它已配置渠道默认收起，底部提供展开全部。OpenCode 密钥只留在主机侧。"
   },
   "rowLabel": "DeepSeek {deepseek}。OpenCode Go {opencode}。",
   "deepseek": "DeepSeek",
@@ -36,6 +36,9 @@
   "agoDay": "{value} 天前",
   "lastQuery": "更新于 {time}",
   "details": "用量详情",
+  "current": "当前",
+  "expandAll": "展开全部",
+  "collapseAll": "收起全部",
   "requestFailed": "无法刷新用量",
   "window.rolling": "5 小时",
   "window.weekly": "每周",

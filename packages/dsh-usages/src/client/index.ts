@@ -4,6 +4,7 @@
 import {
   createElement,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -17,6 +18,7 @@ import {
   configuredChannels,
   defaultChannel,
   deepseekConfigured,
+  detailChannels,
   dictionaries,
   fill,
   formatAmount,
@@ -43,6 +45,7 @@ import {
 } from "../shared/model.js";
 import { UsageCapsule, type CapsuleFace } from "./capsule.js";
 import {
+  setUsageCurrentChannel,
   setUsageError,
   setUsageOpen,
   setUsagePending,
@@ -227,6 +230,27 @@ function refreshIcon(): ReactElement {
       "stroke-width": "1.8",
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
+    }),
+  );
+}
+
+function chevronIcon(up = false): ReactElement {
+  return createElement(
+    "svg",
+    {
+      viewBox: "0 0 16 16",
+      width: 14,
+      height: 14,
+      "aria-hidden": true,
+      "data-dsh-usages-chevron": "",
+    },
+    createElement("path", {
+      d: up ? "m4 10 4-4 4 4" : "m4 6 4 4 4-4",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.6",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
     }),
   );
 }
@@ -475,6 +499,35 @@ function sourceSection(
   );
 }
 
+function channelDetails(
+  snapshot: UsageSnapshot,
+  channel: UsageChannel,
+  t: Translate,
+  locale: string,
+  now: number,
+): ReactNode {
+  if (channel === "deepseek") return deepseekSection(snapshot, t, locale);
+  if (channel === "opencode-go") return opencodeSection(snapshot, t, now);
+  return sourceSection(snapshot, channel, t, now);
+}
+
+function channelActionButtons(
+  snapshot: UsageSnapshot,
+  channel: UsageChannel,
+  t: Translate,
+): ReactNode {
+  if (channel === "deepseek") return deepseekActions(snapshot, t);
+  if (channel === "opencode-go") return opencodeActions(t);
+  return null;
+}
+
+const NO_EXPANDED_CHANNELS: ReadonlySet<UsageChannel> = new Set();
+
+interface DetailExpansion {
+  readonly key: string;
+  readonly expanded: ReadonlySet<UsageChannel>;
+}
+
 function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null {
   const usage = useUsage();
   const { locale, t } = useTranslate(props.ctx);
@@ -483,6 +536,50 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
     null,
   );
   const [now, setNow] = useState(() => Date.now());
+  const detailId = useId().replaceAll(":", "");
+  const snapshot = usage.snapshot;
+  const configured = snapshot === null ? [] : configuredChannels(snapshot);
+  const activeChannel =
+    usage.currentChannel !== null && configured.includes(usage.currentChannel)
+      ? usage.currentChannel
+      : null;
+  const expansionKey = usage.open ? `open:${activeChannel ?? ""}` : "closed";
+  const [expansion, setExpansion] = useState<DetailExpansion>(() => ({
+    key: expansionKey,
+    expanded: NO_EXPANDED_CHANNELS,
+  }));
+  /* Opening the panel or changing the current channel returns to the default closed list. */
+  if (expansion.key !== expansionKey) {
+    setExpansion({ key: expansionKey, expanded: NO_EXPANDED_CHANNELS });
+  }
+  const expanded = expansion.key === expansionKey ? expansion.expanded : NO_EXPANDED_CHANNELS;
+  const detailRows =
+    snapshot === null
+      ? []
+      : detailChannels(snapshot, activeChannel, expanded).map((row, index) => ({
+          ...row,
+          bodyId: `${detailId}-body-${index}`,
+        }));
+  const otherRows = detailRows.filter((row) => !row.current);
+  const allOthersExpanded = otherRows.length > 0 && otherRows.every((row) => row.expanded);
+
+  const toggleChannel = (channel: UsageChannel): void => {
+    setExpansion((current) => {
+      const next = new Set(current.key === expansionKey ? current.expanded : NO_EXPANDED_CHANNELS);
+      if (next.has(channel)) next.delete(channel);
+      else next.add(channel);
+      return { key: expansionKey, expanded: next };
+    });
+  };
+
+  const toggleAllOthers = (): void => {
+    setExpansion({
+      key: expansionKey,
+      expanded: allOthersExpanded
+        ? NO_EXPANDED_CHANNELS
+        : new Set(otherRows.map((row) => row.channel)),
+    });
+  };
 
   useEffect(() => {
     if (!usage.open) return;
@@ -512,7 +609,15 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
     setPosition((current) =>
       current?.left === next.left && current.top === next.top ? current : next,
     );
-  }, [usage.open, usage.anchor, usage.snapshot, usage.pending, usage.error]);
+  }, [
+    usage.open,
+    usage.anchor,
+    usage.snapshot,
+    usage.pending,
+    usage.error,
+    expansionKey,
+    expanded,
+  ]);
 
   useEffect(() => {
     if (!usage.open) return;
@@ -548,9 +653,10 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
   }, [usage.open]);
 
   if (!usage.open) return null;
-  const snapshot = usage.snapshot;
   const above =
-    usage.anchor === null ? undefined : Math.max(120, usage.anchor.top - frameTopInset() - 8);
+    usage.anchor === null
+      ? undefined
+      : Math.min(480, Math.max(120, usage.anchor.top - frameTopInset() - 8));
   return createElement(
     "div",
     {
@@ -577,25 +683,65 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
       { "data-dsh-usages-body": "" },
       snapshot === null
         ? createElement("p", { "data-dsh-usages-note": "" }, t("loading"))
-        : configuredChannels(snapshot).map((channel) =>
+        : detailRows.map((row) =>
             createElement(
               "section",
-              { "data-dsh-usages-section": "", key: channel },
+              {
+                "data-dsh-usages-section": "",
+                "data-dsh-usages-channel": row.channel,
+                "data-dsh-usages-current": row.current ? "true" : "false",
+                "data-dsh-usages-collapsed": row.expanded ? "false" : "true",
+                key: row.channel,
+              },
               createElement(
                 "div",
                 { "data-dsh-usages-section-head": "" },
-                createElement("h3", null, channelName(snapshot, channel, t)),
-                channel === "deepseek"
-                  ? deepseekActions(snapshot, t)
-                  : channel === "opencode-go"
-                    ? opencodeActions(t)
-                    : null,
+                createElement(
+                  "h3",
+                  null,
+                  row.current
+                    ? [
+                        createElement(
+                          "span",
+                          { key: "name" },
+                          channelName(snapshot, row.channel, t),
+                        ),
+                        createElement(
+                          "span",
+                          { key: "badge", "data-dsh-usages-badge": "" },
+                          t("current"),
+                        ),
+                      ]
+                    : createElement(
+                        "button",
+                        {
+                          type: "button",
+                          "data-dsh-usages-channel-toggle": "",
+                          "aria-expanded": row.expanded,
+                          "aria-controls": row.bodyId,
+                          onClick: () => {
+                            toggleChannel(row.channel);
+                          },
+                        },
+                        createElement(
+                          "span",
+                          { key: "name" },
+                          channelName(snapshot, row.channel, t),
+                        ),
+                        chevronIcon(),
+                      ),
+                ),
+                row.expanded ? channelActionButtons(snapshot, row.channel, t) : null,
               ),
-              channel === "deepseek"
-                ? deepseekSection(snapshot, t, locale)
-                : channel === "opencode-go"
-                  ? opencodeSection(snapshot, t, now)
-                  : sourceSection(snapshot, channel, t, now),
+              createElement(
+                "div",
+                {
+                  id: row.bodyId,
+                  "data-dsh-usages-channel-body": "",
+                  hidden: !row.expanded,
+                },
+                channelDetails(snapshot, row.channel, t, locale, now),
+              ),
             ),
           ),
       usage.error === null
@@ -605,6 +751,21 @@ function UsagePanel(props: { readonly ctx: ClientContext }): ReactElement | null
     createElement(
       "footer",
       { "data-dsh-usages-foot": "" },
+      otherRows.length === 0
+        ? null
+        : createElement(
+            "button",
+            {
+              type: "button",
+              "data-dsh-usages-action": "",
+              "data-dsh-usages-expand": "",
+              "aria-expanded": allOthersExpanded,
+              "aria-controls": otherRows.map((row) => row.bodyId).join(" "),
+              onClick: toggleAllOthers,
+            },
+            chevronIcon(allOthersExpanded),
+            allOthersExpanded ? t("collapseAll") : t("expandAll"),
+          ),
       createElement(
         "button",
         {
@@ -776,6 +937,9 @@ function UsageEntry(props: {
   const channels = sessionChannel === null ? trackedChannels(usage.snapshot) : [sessionChannel];
   const channel =
     sessionChannel ?? (usage.snapshot === null ? null : defaultChannel(usage.snapshot));
+  useEffect(() => {
+    setUsageCurrentChannel(channel);
+  }, [channel]);
   const face =
     usage.snapshot === null || channel === null
       ? null
