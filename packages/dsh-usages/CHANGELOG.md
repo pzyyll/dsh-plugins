@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/pzyyll/dsh-plugins/compare/dsh-usages-v0.2.1...dsh-usages-v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **dsh-usages:** collapse non-current channel details ([a98289b](https://github.com/pzyyll/dsh-plugins/commit/a98289bb962743f6db1f95d9ac10bf3aa218704a))
+* **dsh-usages:** link OpenCode Go details to the console ([9e9c1c1](https://github.com/pzyyll/dsh-plugins/commit/9e9c1c156a7e4189749f1c2eea60444ae21b4e73))
+
+
+### Bug Fixes
+
+* **dsh-usages:** keep loading spinner circular in DSH ([c2feb80](https://github.com/pzyyll/dsh-plugins/commit/c2feb803ea735b6cfe41ad0489d70976d9475b9a))
+* **dsh-usages:** start the usage capsule at the bottom-left ([1954e82](https://github.com/pzyyll/dsh-plugins/commit/1954e8238f986fd81415c78d0ca4ff1a917f8bbf))
+* **dsh-usages:** use the same label for both usage links ([5dde562](https://github.com/pzyyll/dsh-plugins/commit/5dde562db70e047eb89729792c3135259807717b))
+
 ## [0.2.1](https://github.com/pzyyll/dsh-plugins/compare/dsh-usages-v0.2.0...dsh-usages-v0.2.1) (2026-12-10)
 
 
